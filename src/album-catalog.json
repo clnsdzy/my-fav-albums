@@ -526,8 +526,8 @@
   {
     "album": "Hunting High and Low",
     "artist": "a-ha",
-    "genre": "Synth-pop",
-    "summary": "Hunting High and Low is the debut studio album by the Norwegian synth-pop band a-ha.",
+    "genre": "Alternative",
+    "summary": "My mom was 9 when this album came out. I didn't discover it until August, but it made it to my 2026 Wrapped: \"Take on Me\" was my second most-played song, and the album itself was the second most-streamed in the year. Top record.",
     "year": 1985,
     "rating": 5,
     "slug": "hunting-high-and-low",
@@ -535,6 +535,6 @@
     "youtube_music_url": "https://music.youtube.com/browse/MPREb_5xYAryDnQqC",
     "apple_url": "https://music.apple.com/us/album/hunting-high-low-remastered/1037562339",
     "rank": 36,
-    "image": "./images/hunting-high-and-low-afd8ac6c7210837b.webp"
+    "image": "./images/hunting-high-and-low-79dcc0404dc2bb07.webp"
   }
 ]
