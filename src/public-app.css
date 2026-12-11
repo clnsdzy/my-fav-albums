@@ -326,12 +326,8 @@ body:has(.public-app) {
   font-weight: 650;
 }
 
-.listening-status-provider {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding-inline-end: 3px;
-  color: var(--muted);
+.listening-status-logo {
+  display: block;
 }
 
 .listening-status-link:hover .listening-status-track strong {
@@ -341,5 +337,21 @@ body:has(.public-app) {
 @media (max-width: 600px) {
   .public-app {
     --site-header-height: 56px;
+  }
+}
+
+@media (width <= 42rem) {
+  .site-wordmark {
+    min-inline-size: var(--control-height);
+    justify-content: center;
+  }
+
+  .site-wordmark-label,
+  .site-header--album .site-wordmark {
+    display: none;
+  }
+
+  .site-header--album .site-header-inner {
+    justify-content: flex-end;
   }
 }

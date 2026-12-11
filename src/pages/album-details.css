@@ -1,9 +1,9 @@
 .album-page {
+  position: relative;
   padding-block-end: clamp(3.5rem, 7vw, 6rem);
 }
 
-.album-page--artwork,
-.public-app:has(> .album-page--artwork) {
+.public-app:has(> .album-page) {
   position: relative;
 }
 
@@ -177,6 +177,7 @@
   min-inline-size: 0;
 }
 
+.album-page__preview,
 .album-page__layout > .related-albums {
   grid-column: 1 / -1;
   min-inline-size: 0;
@@ -233,24 +234,31 @@
   list-style: disc;
 }
 
-.album-page__preview {
-  margin-block-start: clamp(1.7rem, 3vw, 2.5rem);
-}
-
 .album-page__preview h2 {
   color: var(--muted);
   font-size: 0.875rem;
   font-weight: 650;
 }
 
-.album-page__preview iframe {
+.album-page__player {
+  overflow: hidden;
+  margin-block-start: 0.75rem;
+  border-radius: 0.75rem;
+  background: #1f1f1f;
+}
+
+.album-page__player:has(> iframe:focus-visible) {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+
+.album-page__player iframe {
   display: block;
   inline-size: 100%;
   block-size: clamp(30rem, 78svh, 40rem);
-  margin-block-start: 0.75rem;
   border: 0;
-  border-radius: var(--corner-radius);
-  background: var(--surface);
+  border-radius: inherit;
+  color-scheme: dark;
 }
 
 .album-page__missing {
@@ -321,32 +329,30 @@
 }
 
 @media (width <= 42rem) {
-  .public-app:has(> .album-page--artwork) {
+  .public-app:has(> .album-page) {
     --album-inset: clamp(22px, 6.2vw, 32px);
     --album-mobile-radius: 1.5rem;
   }
 
-  .public-app:has(> .album-page--artwork) .site-header-inner {
-    display: grid;
-    grid-template-columns: minmax(var(--control-height), 1fr) auto minmax(var(--control-height), 1fr);
-    gap: 0.65rem;
+  .public-app:has(> .album-page.site-subpage) > .site-header {
+    position: absolute;
+    z-index: 4;
+    inset: 0 0 auto;
+  }
+
+  .public-app:has(> .album-page) .site-header-inner {
     padding-inline: var(--album-inset);
   }
 
-  .public-app:has(> .album-page--artwork) .site-wordmark {
-    grid-column: 2;
-  }
-
-  .public-app:has(> .album-page--artwork) .site-theme-toggle {
-    grid-column: 3;
-    justify-self: end;
+  .album-page.site-subpage {
+    padding-block-start: var(--site-header-height);
   }
 
   .album-page--artwork {
     isolation: auto;
   }
 
-  .album-page--artwork .album-page__back {
+  .album-page .album-page__back {
     position: absolute;
     z-index: 5;
     inset-block-start: calc((var(--site-header-height) - var(--control-height)) / 2);
@@ -478,10 +484,11 @@
 
   .album-page__preview {
     /* Keep Spotify's full player at least 280px wide when the screen allows it. */
-    margin-inline: clamp(calc(-1 * var(--album-inset)), calc((100% - 280px) / 2), 0px);
+    margin-inline: clamp(0px, calc((100% - 280px) / 2), var(--album-inset));
+    text-align: center;
   }
 
-  .album-page__preview iframe {
+  .album-page__player {
     border-radius: var(--album-mobile-radius);
   }
 }

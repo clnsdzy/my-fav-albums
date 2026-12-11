@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, Music2 } from 'lucide-react';
+import { Music2 } from 'lucide-react';
 import { isSpotifyCoverUrl, isSpotifyTrackUrl, type ListeningTrack } from '../../spotify-status/status';
-
-const spotifyLogo = `${import.meta.env.BASE_URL}spotify/`;
+import spotifyIcon from '../assets/streaming/spotify.svg';
 
 type VisibleStatus = { status: 'playing' | 'last-played'; track: ListeningTrack };
 
@@ -75,11 +74,7 @@ export default function NowPlaying({ endpoint }: { endpoint: string }) {
             <strong>{track.title}</strong><span> · {track.artist}</span>
           </span>
         </span>
-        <span className="listening-status-provider">
-          <img src={`${spotifyLogo}logo-white.png`} alt="Spotify" width={58} height={18} className="h-auto w-[58px] [.light_&]:hidden" />
-          <img src={`${spotifyLogo}logo-black.png`} alt="Spotify" width={58} height={18} className="hidden h-auto w-[58px] [.light_&]:block" />
-          <ArrowUpRight aria-hidden="true" size={14} />
-        </span>
+        <img src={spotifyIcon} className="listening-status-logo" alt="Spotify" width={22} height={22} />
       </a>
     </section>
   );

@@ -32,17 +32,10 @@
 
 .collection-toolbar {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.75rem 1rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
   padding-block: 0.72rem 1.05rem;
   border-block-start: 1px solid var(--line);
-}
-
-.collection-results {
-  color: var(--ink);
-  font-size: 0.875rem;
-  font-weight: 600;
 }
 
 .collection-clear {
@@ -62,6 +55,7 @@
 .collection-filter-toggle {
   display: grid;
   inline-size: var(--control-height);
+  justify-self: end;
   place-items: center;
 }
 

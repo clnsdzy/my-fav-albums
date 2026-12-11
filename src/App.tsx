@@ -1,5 +1,5 @@
 import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react';
-import { HashRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { HashRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useMatch, useNavigate } from 'react-router-dom';
 import { Disc3 } from 'lucide-react';
 import { ThemeToggle } from './components/ThemeToggle';
 import type { AlbumDetailPosition } from './pages/AlbumDetails';
@@ -29,8 +29,11 @@ function SiteFooter({ showManagerLink }: { showManagerLink: boolean }) {
   );
 }
 
-function SiteLayout({ theme, toggleTheme, collectionReturn }: ThemeProps & { collectionReturn?: CollectionView }) {
-  const inManager = useLocation().pathname === '/admin';
+function SiteLayout({ theme, toggleTheme, collectionView }: ThemeProps & { collectionView?: CollectionView }) {
+  const { pathname } = useLocation();
+  const inManager = pathname === '/admin';
+  const inAlbum = useMatch('/album/:albumId') !== null;
+  const collectionReturn = inAlbum ? collectionView : undefined;
 
   return (
     <div className="public-app">
@@ -47,7 +50,7 @@ function SiteLayout({ theme, toggleTheme, collectionReturn }: ThemeProps & { col
       >
         Skip to content
       </a>
-      <header className="site-header">
+      <header className={inAlbum ? 'site-header site-header--album' : 'site-header'}>
         <div className="site-container site-header-inner">
           <Link
             className="site-wordmark"
@@ -56,7 +59,7 @@ function SiteLayout({ theme, toggleTheme, collectionReturn }: ThemeProps & { col
             aria-label="My Fav Albums, collection"
           >
             <span className="site-mark"><Disc3 aria-hidden="true" size={18} strokeWidth={1.6} /></span>
-            <span>My Fav Albums</span>
+            <span className="site-wordmark-label">My Fav Albums</span>
           </Link>
           <ThemeToggle theme={theme} toggleTheme={toggleTheme} />
         </div>
@@ -105,7 +108,7 @@ function SiteRoutes({ theme, toggleTheme }: ThemeProps) {
         <SiteLayout
           theme={theme}
           toggleTheme={toggleTheme}
-          collectionReturn={location.pathname.startsWith('/album/') ? collectionReturn : undefined}
+          collectionView={collectionReturn}
         />
       )}>
         <Route index element={(

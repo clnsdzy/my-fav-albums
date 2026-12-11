@@ -166,9 +166,11 @@ export default function AlbumDetails({ onBack, backLabel = 'Back to collection',
               <ReactMarkdown>{album.summary}</ReactMarkdown>
             </div>
           </section>
-          {album.spotify_id && (
-            <section className="album-page__preview" aria-labelledby="album-preview">
-              <h2 id="album-preview">Spotify preview</h2>
+        </div>
+        {album.spotify_id && (
+          <section className="album-page__preview" aria-labelledby="album-preview">
+            <h2 id="album-preview">Spotify preview</h2>
+            <div className="album-page__player">
               <iframe
                 key={album.spotify_id}
                 title={`${album.album} on Spotify`}
@@ -179,9 +181,9 @@ export default function AlbumDetails({ onBack, backLabel = 'Back to collection',
                 allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
                 loading="lazy"
               />
-            </section>
-          )}
-        </div>
+            </div>
+          </section>
+        )}
         <AlbumRecommendations key={album.slug} album={album} position={position} savePosition={savePosition} />
       </div>
     </main>

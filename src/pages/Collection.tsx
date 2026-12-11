@@ -150,7 +150,6 @@ export default function Collection({
           filterToggle.current?.focus();
         }}
       >
-        <p className="collection-results" role="status">{albums.length} {albums.length === 1 ? 'album' : 'albums'}</p>
         <button
           className="site-filter collection-filter-toggle"
           type="button"
