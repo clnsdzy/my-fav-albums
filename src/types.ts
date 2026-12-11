@@ -11,5 +11,13 @@ export interface Album {
   summary: string;
   apple_url: string;
   spotify_id: string;
+  youtube_music_url?: string;
   genre: string;
+}
+
+export interface CollectionView {
+  search: string;
+  position: number;
+  slug: string;
+  filtersOpen: boolean;
 }

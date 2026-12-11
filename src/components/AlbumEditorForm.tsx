@@ -1,7 +1,9 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { ArrowLeft, Image } from 'lucide-react';
 import type { ManagedAlbum } from '../lib/album-management';
 import { getAlbumCoverPath } from '../lib/album-assets';
 import { inputClass, secondaryClass, submitClass } from './album-admin-styles';
+import './album-editor.css';
 
 const online = import.meta.env.PROD;
 
@@ -62,19 +64,26 @@ export default function AlbumEditorForm({ album, genres, busy, onCancel, onSave 
   onSave: (body: Record<string, unknown>) => Promise<void>;
 }) {
   const [file, setFile] = useState<File>();
-  const [preview, setPreview] = useState<string>();
+  const [preview, setPreview] = useState<{ file: File; url: string }>();
   const [fileError, setFileError] = useState('');
   const [preparing, setPreparing] = useState(false);
+  const artworkInput = useRef<HTMLInputElement>(null);
+  const disabled = busy || preparing;
 
   useEffect(() => {
     if (!file) { setPreview(undefined); return; }
     const url = URL.createObjectURL(file);
-    setPreview(url);
+    setPreview({ file, url });
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
+  useEffect(() => {
+    if (fileError && !disabled) artworkInput.current?.focus();
+  }, [fileError, disabled]);
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (disabled) return;
     const fields = new FormData(event.currentTarget);
     const artwork = fields.get('artwork');
     fields.delete('artwork');
@@ -90,77 +99,155 @@ export default function AlbumEditorForm({ album, genres, busy, onCancel, onSave 
     }
   }
 
-  const cover = preview || (album && String(import.meta.env.BASE_URL) + getAlbumCoverPath(album.image));
+  function clearArtwork() {
+    if (!artworkInput.current) return;
+    artworkInput.current.value = '';
+    setFile(undefined);
+    setFileError('');
+    artworkInput.current.focus();
+  }
+
+  const selectedCover = preview?.file === file ? preview?.url : undefined;
+  const cover = selectedCover || (album && String(import.meta.env.BASE_URL) + getAlbumCoverPath(album.image));
+
   return (
-    <section className="rounded-2xl border border-border-main bg-surface p-5 sm:p-7">
-      <div className="mb-6 flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h2 className="text-xl font-bold">{album ? 'Edit album' : 'Add an album'}</h2>
-          {album && <p className="mt-1 truncate text-sm text-text-muted">{album.album} · {album.artist}</p>}
+    <section className="admin-editor-panel" aria-labelledby="album-editor-title">
+      <header className="admin-editor-header">
+        <div>
+          <h2 id="album-editor-title" tabIndex={-1}>{album ? 'Edit album' : 'Add an album'}</h2>
+          {album && <p>{album.album} · {album.artist}</p>}
         </div>
-        <button type="button" onClick={onCancel} disabled={busy || preparing} className={secondaryClass}>Back to albums</button>
-      </div>
-      {cover && <img src={cover} alt={preview ? 'Selected cover preview' : 'Current album cover'} className="mb-5 size-32 rounded-xl border border-border-main object-cover" />}
-      {fileError && <p role="alert" className="mb-4 text-sm text-accent-text">{fileError}</p>}
-      <form onSubmit={submit} className="grid gap-5 sm:grid-cols-2">
-        <label className="space-y-2">
-          <span className="text-sm font-medium">Album title</span>
-          <input name="album" defaultValue={album?.album} required maxLength={120} className={inputClass} />
-        </label>
-        <label className="space-y-2">
-          <span className="text-sm font-medium">Artist</span>
-          <input name="artist" defaultValue={album?.artist} required maxLength={120} className={inputClass} />
-        </label>
-        <label className="space-y-2">
-          <span className="text-sm font-medium">Release year</span>
-          <input name="year" defaultValue={album?.year} type="number" min={1900} max={2100} required className={inputClass} />
-        </label>
-        <label className="space-y-2">
-          <span className="text-sm font-medium">Genre</span>
-          <input name="genre" defaultValue={album?.genre} list="album-genres" required maxLength={60} className={inputClass} />
-          <datalist id="album-genres">{genres.map(genre => <option key={genre} value={genre} />)}</datalist>
-        </label>
-        <label className="space-y-2">
-          <span className="text-sm font-medium">Rating</span>
-          <select name="rating" defaultValue={album?.rating ?? 5} className={inputClass}>
-            {[5, 4, 3, 2, 1].map(rating => <option key={rating} value={rating}>{rating} / 5</option>)}
-          </select>
-        </label>
-        {!album && <label className="space-y-2">
-          <span className="text-sm font-medium">Rank <span className="font-normal text-text-muted">(optional)</span></span>
-          <input name="rank" type="number" min={1} placeholder="Next available" className={inputClass} />
-        </label>}
-        <label className="space-y-2">
-          <span className="text-sm font-medium">Spotify album link or ID</span>
-          <input name="spotify" defaultValue={album?.spotify_id} required maxLength={500} className={inputClass} />
-        </label>
-        <label className="space-y-2">
-          <span className="text-sm font-medium">Apple Music album link</span>
-          <input name="apple" defaultValue={album?.apple_url} type="url" required maxLength={500} className={inputClass} />
-        </label>
-        <label className="space-y-2 sm:col-span-2">
-          <span className="text-sm font-medium">URL slug {!album && <span className="font-normal text-text-muted">(optional)</span>}</span>
-          <input name="slug" readOnly={Boolean(album)} defaultValue={album?.slug} placeholder="Generated from the album title" maxLength={120} className={inputClass} />
-        </label>
-        <label className="space-y-2 sm:col-span-2">
-          <span className="text-sm font-medium">{album ? 'Replace cover (optional)' : 'Album cover'}</span>
-          <input
-            name="artwork"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            required={!album}
-            onChange={event => setFile(event.currentTarget.files?.[0])}
-            className={`${inputClass} file:mr-3 file:rounded-md file:border-0 file:bg-surface file:px-2 file:py-1 file:text-text-primary`}
-          />
-          <span className="block text-xs text-text-muted">JPEG, PNG, or WebP up to 10 MB. A gallery thumbnail is created automatically.</span>
-        </label>
-        <label className="space-y-2 sm:col-span-2">
-          <span className="text-sm font-medium">Summary</span>
-          <textarea name="summary" defaultValue={album?.summary} rows={4} required maxLength={4000} className={inputClass} />
-        </label>
-        <button type="submit" disabled={busy || preparing} className={`${submitClass} justify-self-start sm:col-span-2`}>
-          {busy || preparing ? 'Saving…' : album ? 'Save changes' : (online ? 'Publish album' : 'Save album')}
+        <button type="button" onClick={onCancel} disabled={disabled} className={secondaryClass}>
+          <ArrowLeft aria-hidden="true" size={16} /> Back to albums
         </button>
+      </header>
+
+      <form onSubmit={submit} aria-busy={disabled}>
+        <div className="admin-editor-layout">
+          <div className="admin-editor-column">
+            <fieldset className="admin-editor-group" disabled={disabled}>
+              <legend>Album details</legend>
+              <div className="admin-editor-fields">
+                <label className="admin-editor-field">
+                  <span>Album title</span>
+                  <input name="album" defaultValue={album?.album} required maxLength={120} className={inputClass} />
+                </label>
+                <label className="admin-editor-field">
+                  <span>Artist</span>
+                  <input name="artist" defaultValue={album?.artist} required maxLength={120} className={inputClass} />
+                </label>
+              </div>
+              <div className="admin-editor-fields admin-editor-fields--metadata">
+                <label className="admin-editor-field">
+                  <span>Release year</span>
+                  <input name="year" defaultValue={album?.year} type="number" min={1900} max={2100} required className={inputClass} />
+                </label>
+                <label className="admin-editor-field">
+                  <span>Genre</span>
+                  <input name="genre" defaultValue={album?.genre} list="album-genres" required maxLength={60} className={inputClass} />
+                  <datalist id="album-genres">{genres.map(genre => <option key={genre} value={genre} />)}</datalist>
+                </label>
+                <label className="admin-editor-field">
+                  <span>Rating</span>
+                  <select name="rating" defaultValue={album?.rating ?? 5} className={inputClass}>
+                    {[5, 4, 3, 2, 1].map(rating => <option key={rating} value={rating}>{rating} / 5</option>)}
+                  </select>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset className="admin-editor-group" disabled={disabled}>
+              <legend>Listening links</legend>
+              <div className="admin-editor-fields">
+                <label className="admin-editor-field">
+                  <span>Spotify album link or ID</span>
+                  <input name="spotify" defaultValue={album?.spotify_id} required maxLength={500} className={inputClass} />
+                </label>
+                <label className="admin-editor-field">
+                  <span>Apple Music album link</span>
+                  <input name="apple" defaultValue={album?.apple_url} type="url" required maxLength={500} className={inputClass} />
+                </label>
+                <div className="admin-editor-field admin-editor-field--wide">
+                  <label htmlFor="album-youtube-music">YouTube Music album link <small>(optional)</small></label>
+                  <input
+                    id="album-youtube-music"
+                    name="youtube"
+                    type="url"
+                    defaultValue={album?.youtube_music_url}
+                    maxLength={500}
+                    aria-describedby="album-youtube-music-help"
+                    className={inputClass}
+                  />
+                  <p id="album-youtube-music-help" className="admin-editor-help">Leave blank to search YouTube Music by album and artist.</p>
+                </div>
+              </div>
+            </fieldset>
+
+            <label className="admin-editor-field admin-editor-group">
+              <span className="admin-editor-notes-label">Album notes</span>
+              <textarea name="summary" defaultValue={album?.summary} rows={6} required maxLength={4000} disabled={disabled} className={inputClass} />
+            </label>
+          </div>
+
+          <div className="admin-editor-column admin-editor-column--aside">
+            <fieldset className="admin-editor-group" disabled={disabled}>
+              <legend>Artwork</legend>
+              <div className="admin-editor-cover">
+                {cover ? (
+                  <img src={cover} alt={selectedCover ? 'Selected cover preview' : 'Current album cover'} />
+                ) : (
+                  <div>
+                    <Image aria-hidden="true" size={23} strokeWidth={1.5} />
+                    No cover selected
+                  </div>
+                )}
+              </div>
+              <div className="admin-editor-upload">
+                <label className="admin-editor-field">
+                  <span>{album ? 'Replace cover' : 'Album cover'} {album && <small>(optional)</small>}</span>
+                  <input
+                    ref={artworkInput}
+                    name="artwork"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    required={!album}
+                    aria-invalid={fileError ? true : undefined}
+                    aria-describedby={fileError ? 'album-artwork-help album-artwork-error' : 'album-artwork-help'}
+                    onChange={event => {
+                      setFile(event.currentTarget.files?.[0]);
+                      setFileError('');
+                    }}
+                    className={`${inputClass} admin-editor-file`}
+                  />
+                </label>
+                <p className="admin-editor-help" id="album-artwork-help">JPEG, PNG, or WebP up to 10 MB.</p>
+                {file && <button type="button" className={`${secondaryClass} admin-editor-clear`} onClick={clearArtwork}>Clear selection</button>}
+                {fileError && <p className="admin-editor-error" id="album-artwork-error" role="alert">{fileError}</p>}
+              </div>
+            </fieldset>
+
+            <fieldset className="admin-editor-group" disabled={disabled}>
+              <legend>Collection settings</legend>
+              {!album && (
+                <label className="admin-editor-field">
+                  <span>Rank <small>(optional)</small></span>
+                  <input name="rank" type="number" min={1} placeholder="Next available" className={inputClass} />
+                </label>
+              )}
+              <label className="admin-editor-field">
+                <span>URL slug {!album && <small>(optional)</small>}</span>
+                <input name="slug" readOnly={Boolean(album)} defaultValue={album?.slug} placeholder="Generated from the album title" maxLength={120} className={inputClass} />
+              </label>
+            </fieldset>
+          </div>
+        </div>
+
+        <div className="admin-editor-actions">
+          <button type="button" className={secondaryClass} onClick={onCancel} disabled={disabled}>Cancel</button>
+          <button type="submit" className={submitClass} disabled={disabled}>
+            {busy ? 'Saving…' : preparing ? 'Preparing artwork…' : album ? 'Save changes' : (online ? 'Publish album' : 'Save album')}
+          </button>
+        </div>
       </form>
     </section>
   );

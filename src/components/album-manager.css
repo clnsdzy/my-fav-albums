@@ -1,0 +1,473 @@
+.manager-list-toolbar {
+  display: grid;
+  gap: 0.85rem;
+  padding-block: 0.15rem 1.15rem;
+}
+
+.manager-list-controls,
+.manager-main-actions,
+.manager-groups,
+.manager-row-actions,
+.manager-order-controls,
+.manager-notice-links {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.manager-list-controls {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+}
+
+.manager-main-actions svg,
+.manager-row-actions svg,
+.manager-order-controls svg {
+  flex: none;
+}
+
+.manager-groups {
+  gap: 0.22rem;
+  padding: 0.15rem;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+
+.manager-groups button {
+  display: inline-flex;
+  min-block-size: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  padding-inline: 0.7rem;
+  border-radius: 3px;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.manager-groups button[aria-pressed="true"] {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.manager-groups button span {
+  font-size: 0.79rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.manager-groups button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.manager-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 10.75rem) minmax(0, 8.25rem);
+  gap: 0.5rem;
+}
+
+.manager-search-field,
+.manager-select {
+  position: relative;
+  display: block;
+  min-inline-size: 0;
+}
+
+.manager-search-field > svg,
+.manager-select > svg {
+  position: absolute;
+  inset-block-start: 50%;
+  color: var(--muted);
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.manager-search-field > svg {
+  inset-inline-start: 0.75rem;
+}
+
+.manager-select > svg {
+  inset-inline-end: 0.7rem;
+}
+
+.manager-search-field input {
+  padding-inline-start: 2.3rem;
+}
+
+.manager-select select {
+  appearance: none;
+  padding-inline-end: 2.1rem;
+  text-overflow: ellipsis;
+}
+
+.manager-album-list,
+.manager-order-list {
+  border-block: 1px solid var(--line);
+}
+
+.manager-album-row,
+.manager-order-row {
+  display: grid;
+  min-inline-size: 0;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 0.7rem;
+}
+
+.manager-album-row {
+  grid-template-columns: 2rem auto minmax(0, 1fr) auto;
+}
+
+.manager-album-row + .manager-album-row,
+.manager-order-row + .manager-order-row {
+  border-block-start: 1px solid var(--line);
+}
+
+.manager-cover {
+  display: block;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  flex: none;
+  border-radius: 3px;
+  background: var(--surface);
+  object-fit: cover;
+}
+
+.manager-rank {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.manager-row-copy {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.manager-album-title {
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+.manager-album-meta {
+  margin-block-start: 0.23rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.3;
+}
+
+.manager-row-actions .manager-icon-button,
+.manager-order-controls .manager-icon-button {
+  inline-size: 2.75rem;
+  padding-inline: 0;
+}
+
+.manager-order-controls :is(input, button) {
+  scroll-margin-block-end: 5.15rem;
+}
+
+.manager-more {
+  position: relative;
+}
+
+.manager-more .manager-more-button {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+.manager-more .manager-more-button[aria-expanded="true"] {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.manager-more-options {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: calc(100% + 0.25rem);
+  inset-inline-end: 0;
+  display: grid;
+  min-inline-size: 8.5rem;
+  gap: 0.15rem;
+  padding: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface);
+  box-shadow: 0 0.5rem 1.25rem color-mix(in srgb, #171715 12%, transparent);
+}
+
+.manager-more-options button {
+  display: flex;
+  min-block-size: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 0.6rem;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: start;
+}
+
+.manager-more-options button:focus-visible {
+  outline-offset: -2px;
+}
+
+.manager-list-empty,
+.manager-loading {
+  padding-block: 1.5rem;
+  color: var(--muted);
+}
+
+.manager-list-empty {
+  border-block-start: 1px solid var(--line);
+}
+
+.manager-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 1.25rem;
+  margin-block-end: 1.2rem;
+  padding: 0.72rem 0.9rem;
+  border: 1px solid var(--line);
+  border-inline-start: 2px solid var(--brand);
+  border-radius: 4px;
+  background: var(--surface);
+  scroll-margin-block-start: 1.25rem;
+}
+
+.manager-notice-title {
+  font-weight: 650;
+}
+
+.manager-notice-detail {
+  margin-block-start: 0.15rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.manager-notice-links {
+  flex-wrap: wrap;
+  gap: 0.3rem 0.8rem;
+  color: var(--brand);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.manager-notice-links :is(a, button) {
+  display: inline-flex;
+  min-block-size: 2.75rem;
+  align-items: center;
+  border-radius: 3px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.manager-error {
+  border-inline-start-color: currentColor;
+}
+
+.manager-subview h2 {
+  scroll-margin-block-start: 1.25rem;
+}
+
+.manager-order-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  margin-block-end: 1.1rem;
+}
+
+.manager-order-heading h2 {
+  font-size: clamp(1.65rem, 3.5vw, 2.25rem);
+  font-weight: 680;
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+}
+
+.manager-order-heading p {
+  margin-block-start: 0.32rem;
+  color: var(--muted);
+  font-size: 0.93rem;
+}
+
+.manager-order-row {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  scroll-margin-block-end: 5.15rem;
+}
+
+.manager-order-row[data-drop-target="true"] {
+  background: var(--brand-soft);
+}
+
+.manager-order-grip {
+  display: grid;
+  inline-size: 2rem;
+  block-size: 2.75rem;
+  place-items: center;
+  color: var(--muted);
+  cursor: grab;
+}
+
+.manager-order-grip:active {
+  cursor: grabbing;
+}
+
+.manager-order-grip[draggable="false"] {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.manager-order-album {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.manager-order-position {
+  position: relative;
+  inline-size: 3.65rem;
+}
+
+.manager-order-position > span {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0.55rem;
+  color: var(--muted);
+  font-size: 0.83rem;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.manager-order-position input {
+  appearance: textfield;
+  padding-inline: 1.35rem 0.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.manager-order-position input::-webkit-inner-spin-button,
+.manager-order-position input::-webkit-outer-spin-button {
+  appearance: none;
+}
+
+.manager-order-footer {
+  position: sticky;
+  z-index: 2;
+  inset-block-end: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  margin-block-start: -1px;
+  padding-block: 0.7rem max(0.7rem, env(safe-area-inset-bottom));
+  border-block: 1px solid var(--line);
+  background: var(--bg);
+}
+
+@media (hover: hover) {
+  .manager-groups button:hover,
+  .manager-more-options button:hover {
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+}
+
+@media (hover: none) {
+  .manager-order-grip,
+  .manager-drag-help {
+    display: none;
+  }
+
+  .manager-order-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+@media (max-width: 37rem) {
+  .manager-list-toolbar {
+    gap: 0.65rem;
+    padding-block-end: 0.9rem;
+  }
+
+  .manager-list-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .manager-main-actions > button,
+  .manager-groups > button {
+    flex: 1;
+  }
+
+  .manager-main-actions > button {
+    padding-inline: 0.45rem;
+    white-space: nowrap;
+  }
+
+  .manager-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .manager-search-field {
+    grid-column: 1 / -1;
+  }
+
+  .manager-album-row {
+    grid-template-columns: 1.05rem auto minmax(0, 1fr) auto;
+  }
+
+  .manager-album-row,
+  .manager-order-row {
+    gap: 0.4rem;
+    padding-block: 0.58rem;
+  }
+
+  .manager-cover {
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+  }
+
+  .manager-row-actions {
+    gap: 0.06rem;
+  }
+
+  .manager-row-actions > button {
+    padding-inline: 0.55rem;
+  }
+
+  .manager-album-title {
+    font-size: 0.91rem;
+  }
+
+  .manager-album-meta {
+    font-size: 0.76rem;
+  }
+
+  .manager-order-album {
+    gap: 0.45rem;
+  }
+
+  .manager-order-grip {
+    inline-size: 1.1rem;
+  }
+}
+
+@media (max-width: 23rem) {
+  .manager-order-album .manager-cover {
+    display: none;
+  }
+
+  .manager-order-controls {
+    gap: 0.2rem;
+  }
+}

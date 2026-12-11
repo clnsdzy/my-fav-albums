@@ -25,8 +25,10 @@ function orderRevision(catalog: Album[]) {
 }
 
 export function albumRevision(album: Album) {
-  return fingerprint([album.slug, album.legacy_rank, album.archived ?? false, album.album, album.artist,
-    album.year, album.genre, album.rating, album.spotify_id, album.apple_url, album.summary, album.image]);
+  const fields = [album.slug, album.legacy_rank, album.archived ?? false, album.album, album.artist,
+    album.year, album.genre, album.rating, album.spotify_id, album.apple_url, album.summary, album.image];
+  if (album.youtube_music_url !== undefined) fields.push(album.youtube_music_url);
+  return fingerprint(fields);
 }
 
 export function catalogView(catalog: Album[]): AlbumCatalog {

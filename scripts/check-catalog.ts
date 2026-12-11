@@ -1,7 +1,7 @@
 import { statSync } from 'node:fs';
 import { ALBUM_CATALOG } from '../src/albums';
 import { getAlbumCoverPath, getAlbumThumbnailPath } from '../src/lib/album-assets';
-import { albumSlugPattern, appleAlbumUrlPattern, spotifyIdPattern } from '../src/lib/catalog-validation';
+import { albumSlugPattern, appleAlbumUrlPattern, normalizeYouTubeMusicAlbumUrl, spotifyIdPattern } from '../src/lib/catalog-validation';
 
 const slugs = new Set<string>();
 const ranks = new Set<number>();
@@ -44,6 +44,11 @@ for (const album of ALBUM_CATALOG) {
     errors.push(`${name}: invalid or duplicate Apple Music album URL "${appleUrl}"`);
   }
   appleUrls.add(appleUrl);
+
+  const youtubeUrl = album.youtube_music_url;
+  if (youtubeUrl !== undefined && (typeof youtubeUrl !== 'string' || normalizeYouTubeMusicAlbumUrl(youtubeUrl) !== youtubeUrl)) {
+    errors.push(`${name}: invalid YouTube Music album or playlist URL`);
+  }
 
   const cover = getAlbumCoverPath(image);
   if (!/^images\/[a-zA-Z0-9_-]+\.(?:jpe?g|png|webp)$/.test(cover)) {

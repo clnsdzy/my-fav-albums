@@ -51,34 +51,35 @@ export default function NowPlaying({ endpoint }: { endpoint: string }) {
   const playing = status === 'playing';
 
   return (
-    <section aria-label="Spotify listening status" className="w-full max-w-sm rounded-xl border border-border-main bg-surface px-4 py-3.5 lg:shrink-0">
-      <div className="mb-3 flex items-center justify-between gap-4">
-        <p className="flex items-center gap-2 text-sm font-semibold text-text-muted">
-          <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${playing ? 'bg-emerald-500' : 'bg-text-muted/45'}`} />
-          {playing ? 'Now playing' : 'Last played'}
-        </p>
-        <img src={`${spotifyLogo}logo-white.png`} alt="Spotify" width={80} height={24} className="h-auto w-20 [.light_&]:hidden" />
-        <img src={`${spotifyLogo}logo-black.png`} alt="Spotify" width={80} height={24} className="hidden h-auto w-20 [.light_&]:block" />
-      </div>
+    <section aria-label="Spotify listening status" className="listening-status">
       <a
         href={track.url}
         target="_blank"
         rel="noopener noreferrer"
         title={`Listen on Spotify · ${track.title} by ${track.artist}`}
-        className="group flex min-w-0 items-center gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-text"
+        className="listening-status-link"
       >
         {track.coverUrl ? (
-          <img src={track.coverUrl} alt="" width={52} height={52} className="size-13 shrink-0 rounded object-contain lg:rounded-lg" />
+          <img src={track.coverUrl} alt="" width={40} height={40} className="listening-status-art" />
         ) : (
-          <span className="flex size-13 shrink-0 items-center justify-center rounded bg-bg text-text-muted">
-            <Music2 aria-hidden="true" className="size-5" />
+          <span className="listening-status-art">
+            <Music2 aria-hidden="true" size={15} />
           </span>
         )}
-        <span className="min-w-0 flex-1">
-          <span className="block truncate font-semibold text-text-primary group-hover:underline">{track.title}</span>
-          <span className="block truncate text-sm text-text-muted">{track.artist}</span>
+        <span className="listening-status-text">
+          <span className="listening-status-label">
+            <span aria-hidden="true" className={playing ? 'listening-status-dot is-playing' : 'listening-status-dot'} />
+            {playing ? 'Now playing' : 'Last played'}
+          </span>
+          <span className="listening-status-track">
+            <strong>{track.title}</strong><span> · {track.artist}</span>
+          </span>
         </span>
-        <ArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-text-muted" />
+        <span className="listening-status-provider">
+          <img src={`${spotifyLogo}logo-white.png`} alt="Spotify" width={58} height={18} className="h-auto w-[58px] [.light_&]:hidden" />
+          <img src={`${spotifyLogo}logo-black.png`} alt="Spotify" width={58} height={18} className="hidden h-auto w-[58px] [.light_&]:block" />
+          <ArrowUpRight aria-hidden="true" size={14} />
+        </span>
       </a>
     </section>
   );

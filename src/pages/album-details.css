@@ -1,0 +1,510 @@
+.album-page {
+  padding-block-end: clamp(3.5rem, 7vw, 6rem);
+}
+
+.album-page--artwork,
+.public-app:has(> .album-page--artwork) {
+  position: relative;
+}
+
+.album-page--artwork {
+  --album-art-accent: var(--album-title-dark);
+  isolation: isolate;
+  overflow: clip;
+}
+
+.light .album-page--artwork {
+  --album-art-accent: var(--album-title-light);
+}
+
+.public-app:has(> .album-page--artwork) > .site-header {
+  position: absolute;
+  z-index: 4;
+  inset: 0 0 auto;
+  border: 0;
+  background: transparent;
+}
+
+.public-app:has(> .album-page--artwork) > .site-header :is(.site-wordmark, .site-theme-toggle) {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.public-app:has(> .album-page--artwork) > .site-header .site-wordmark {
+  padding-inline: 0.4rem 0.65rem;
+}
+
+.album-page__layout {
+  display: grid;
+  grid-template-areas: 'back' 'heading' 'cover' 'body';
+  gap: 1.45rem;
+  padding-block-start: calc(var(--site-header-height) + 1.1rem);
+  overflow-wrap: anywhere;
+}
+
+.album-page .album-page__back {
+  display: inline-grid;
+  grid-area: back;
+  inline-size: var(--control-height);
+  min-block-size: var(--control-height);
+  place-items: center;
+  justify-self: start;
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  color: var(--ink);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.album-page .album-page__back:active {
+  background: var(--surface);
+}
+
+.album-page__hero {
+  display: contents;
+}
+
+.album-page__heading {
+  grid-area: heading;
+  min-inline-size: 0;
+}
+
+.album-page__artist {
+  margin: 0 0 0.45rem;
+  color: var(--ink);
+  font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.album-page__title {
+  margin: 0;
+  color: var(--album-art-accent, var(--ink));
+  font-size: clamp(2.375rem, 5.15vw, 4.8rem);
+  font-weight: 730;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.album-page__title:focus {
+  outline: none;
+}
+
+.album-page__listen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-block-start: 1.2rem;
+}
+
+.album-page .album-page__platform {
+  --platform-ring-accent: var(--album-art-accent, var(--line));
+  display: grid;
+  inline-size: 3.15rem;
+  min-block-size: 3.15rem;
+  place-items: center;
+  padding: 0.45rem;
+  border-radius: 0.8rem;
+  border-color: var(--line);
+  border-color: color-mix(in srgb, var(--line), var(--platform-ring-accent) 30%);
+  background: var(--surface);
+}
+
+@media (hover: hover) {
+  .album-page .site-action.album-page__platform:hover {
+    border-color: color-mix(in srgb, var(--line), var(--platform-ring-accent) 55%);
+    background: var(--surface);
+  }
+}
+
+.album-page .site-action.album-page__platform:active {
+  border-color: var(--platform-ring-accent);
+  background: color-mix(in srgb, var(--surface), var(--platform-ring-accent) 8%);
+}
+
+.album-page__platform img {
+  display: block;
+  inline-size: 26px;
+  block-size: 26px;
+  object-fit: contain;
+}
+
+.album-page__context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 1rem;
+  margin-block-start: 1.05rem;
+}
+
+.album-page__metadata {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.65rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+
+.album-page__rating svg {
+  color: var(--album-art-accent, var(--brand));
+}
+
+.album-page__cover {
+  grid-area: cover;
+  align-self: start;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--corner-radius);
+  background: var(--surface);
+}
+
+.album-page__cover img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.album-page__body {
+  grid-area: body;
+  min-inline-size: 0;
+}
+
+.album-page__layout > .related-albums {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+
+.album-page__notes {
+  padding: clamp(1.2rem, 2.4vw, 1.65rem);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background-color: var(--surface);
+  background-color: color-mix(in srgb, var(--surface), var(--album-art-accent, var(--surface)) 8%);
+}
+
+.album-page__preview {
+  padding-block-start: clamp(1.1rem, 2vw, 1.5rem);
+  border-block-start: 1px solid var(--line);
+}
+
+.album-page__notes h2 {
+  margin-block-end: 0.6rem;
+  color: var(--ink);
+  font-size: clamp(1.2rem, 1.7vw, 1.4rem);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+
+.album-page__copy {
+  max-inline-size: 53ch;
+  color: var(--ink);
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  line-height: 1.68;
+}
+
+.album-page__copy > * + * {
+  margin-block-start: 0.85em;
+}
+
+.album-page__copy a {
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.album-page__copy :is(ol, ul) {
+  padding-inline-start: 1.25em;
+}
+
+.album-page__copy ol {
+  list-style: decimal;
+}
+
+.album-page__copy ul {
+  list-style: disc;
+}
+
+.album-page__preview {
+  margin-block-start: clamp(1.7rem, 3vw, 2.5rem);
+}
+
+.album-page__preview h2 {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.album-page__preview iframe {
+  display: block;
+  inline-size: 100%;
+  block-size: clamp(30rem, 78svh, 40rem);
+  margin-block-start: 0.75rem;
+  border: 0;
+  border-radius: var(--corner-radius);
+  background: var(--surface);
+}
+
+.album-page__missing {
+  display: grid;
+  min-block-size: 19rem;
+  align-content: center;
+  gap: 1rem;
+  padding-block: 2rem;
+  color: var(--muted);
+}
+
+@media (width < 53rem) {
+  .album-page__layout {
+    max-inline-size: 38rem;
+  }
+
+  .album-page__missing {
+    max-inline-size: 35rem;
+    margin-inline: auto;
+  }
+}
+
+@media (width > 42rem) {
+  .album-page--artwork {
+    --album-ambience-height: clamp(31rem, 57vw, 49rem);
+  }
+
+  .album-page--artwork::before,
+  .album-page--artwork::after {
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    block-size: var(--album-ambience-height);
+    content: '';
+    pointer-events: none;
+  }
+
+  .album-page--artwork::before {
+    background: var(--album-cover) center 42% / cover no-repeat;
+    opacity: 0.85;
+    filter: blur(28px) saturate(1.08);
+    -webkit-mask-image: linear-gradient(to bottom, #000 43%, transparent 97%);
+    mask-image: linear-gradient(to bottom, #000 43%, transparent 97%);
+  }
+
+  .album-page--artwork::after {
+    background: linear-gradient(to right,
+      color-mix(in srgb, var(--bg) 24%, transparent),
+      color-mix(in srgb, var(--bg) 72%, transparent) 56%,
+      color-mix(in srgb, var(--bg) 62%, transparent));
+  }
+}
+
+@media (width >= 53rem) {
+  .album-page__layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      'back back'
+      'cover heading'
+      'cover body';
+    gap: clamp(1.5rem, 2.5vw, 2.15rem) clamp(2.5rem, 6vw, 5rem);
+  }
+
+  .album-page__heading {
+    padding-block-start: clamp(1.2rem, 3.7vw, 3.3rem);
+  }
+}
+
+@media (width <= 42rem) {
+  .public-app:has(> .album-page--artwork) {
+    --album-inset: clamp(22px, 6.2vw, 32px);
+    --album-mobile-radius: 1.5rem;
+  }
+
+  .public-app:has(> .album-page--artwork) .site-header-inner {
+    display: grid;
+    grid-template-columns: minmax(var(--control-height), 1fr) auto minmax(var(--control-height), 1fr);
+    gap: 0.65rem;
+    padding-inline: var(--album-inset);
+  }
+
+  .public-app:has(> .album-page--artwork) .site-wordmark {
+    grid-column: 2;
+  }
+
+  .public-app:has(> .album-page--artwork) .site-theme-toggle {
+    grid-column: 3;
+    justify-self: end;
+  }
+
+  .album-page--artwork {
+    isolation: auto;
+  }
+
+  .album-page--artwork .album-page__back {
+    position: absolute;
+    z-index: 5;
+    inset-block-start: calc((var(--site-header-height) - var(--control-height)) / 2);
+    inset-inline-start: var(--album-inset);
+    border-radius: 50%;
+  }
+
+  .album-page--artwork .album-page__layout {
+    grid-template-areas: 'hero' 'body';
+    max-inline-size: none;
+    gap: 1.5rem;
+    padding: 0;
+  }
+
+  .album-page__hero {
+    --album-art-depth: clamp(18rem, 100vw, 29rem);
+    --album-overlay: clamp(6.5rem, 31.5vw, 8rem);
+    position: relative;
+    display: grid;
+    grid-area: hero;
+    grid-template-columns: minmax(0, 1fr);
+    isolation: isolate;
+  }
+
+  .album-page__cover {
+    position: relative;
+    grid-area: 1 / 1;
+    block-size: var(--album-art-depth);
+    aspect-ratio: auto;
+    border-radius: 0 0 var(--album-mobile-radius) var(--album-mobile-radius);
+    background: var(--bg);
+  }
+
+  .album-page__cover img {
+    object-fit: cover;
+  }
+
+  .album-page__cover::before,
+  .album-page__cover::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+    pointer-events: none;
+  }
+
+  .album-page__cover::before {
+    inset-block-start: 42%;
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 75%);
+    mask-image: linear-gradient(to bottom, transparent, #000 75%);
+  }
+
+  .album-page__cover::after {
+    background: linear-gradient(to bottom, transparent 33%, var(--bg) 82%);
+    background: linear-gradient(to bottom,
+      transparent 33%,
+      color-mix(in srgb, var(--bg) 16%, transparent) 49%,
+      color-mix(in srgb, var(--bg) 84%, transparent) 72%,
+      var(--bg) 94%);
+  }
+
+  .album-page__heading {
+    position: relative;
+    z-index: 1;
+    grid-area: 1 / 1;
+    padding-block-start: calc(var(--album-art-depth) - var(--album-overlay));
+    padding-inline: var(--album-inset);
+    text-align: center;
+  }
+
+  .album-page__artist {
+    margin-block-end: 0.65rem;
+  }
+
+  .album-page__heading .album-page__title {
+    max-inline-size: 30rem;
+    margin-inline: auto;
+    font-size: clamp(2.25rem, 10.5vw, 3.65rem);
+    text-wrap: balance;
+  }
+
+  .album-page__listen {
+    justify-content: center;
+    gap: 0.8rem;
+    margin-block-start: 1.45rem;
+  }
+
+  .album-page .album-page__platform {
+    border-radius: 50%;
+  }
+
+  .album-page__context {
+    flex-direction: column;
+    gap: 0.65rem;
+    margin-block-start: 1.15rem;
+  }
+
+  .album-page__metadata {
+    justify-content: center;
+  }
+
+  .album-page__missing {
+    text-align: center;
+  }
+
+  .album-page__body {
+    padding-inline: var(--album-inset);
+    text-align: center;
+  }
+
+  .album-page__copy {
+    margin-inline: auto;
+  }
+
+  .album-page__copy :is(ul, ol) {
+    inline-size: fit-content;
+    margin-inline: auto;
+    text-align: start;
+  }
+
+  .album-page__notes {
+    border-radius: var(--album-mobile-radius);
+  }
+
+  .album-page__notes h2 {
+    margin-block-end: 0.75rem;
+  }
+
+  .album-page__preview {
+    /* Keep Spotify's full player at least 280px wide when the screen allows it. */
+    margin-inline: clamp(calc(-1 * var(--album-inset)), calc((100% - 280px) / 2), 0px);
+  }
+
+  .album-page__preview iframe {
+    border-radius: var(--album-mobile-radius);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .public-app:has(> .album-page--artwork) > .site-header {
+    background: var(--bg);
+  }
+
+  .album-page--artwork .album-page__back,
+  .public-app:has(> .album-page--artwork) > .site-header :is(.site-wordmark, .site-theme-toggle) {
+    background: var(--surface);
+    color: var(--ink);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .album-page--artwork::before,
+  .album-page__cover::before {
+    display: none;
+  }
+
+  .album-page__cover::after {
+    background: linear-gradient(to bottom, transparent 35%, var(--bg) 70%);
+  }
+}

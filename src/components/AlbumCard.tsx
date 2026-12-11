@@ -1,55 +1,51 @@
-import * as Dialog from '@radix-ui/react-dialog';
-import { lazy, Suspense, useState } from 'react';
-import { Album } from '../types';
+import type { MouseEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import type { Album, CollectionView } from '../types';
 import { getAlbumThumbnailPath } from '../lib/album-assets';
-
-const AlbumDialog = lazy(() => import('./AlbumDialog'));
 
 interface AlbumCardProps {
   album: Album;
   prioritizeCover: boolean;
+  onOpen: (slug: string) => CollectionView;
 }
 
-export function AlbumCard({ album, prioritizeCover }: AlbumCardProps) {
-  const [open, setOpen] = useState(false);
+export function AlbumCard({ album, prioritizeCover, onOpen }: AlbumCardProps) {
+  const navigate = useNavigate();
+  const albumPath = `/album/${album.slug}`;
+
+  function openAlbum(event: MouseEvent<HTMLAnchorElement>) {
+    if (!event.defaultPrevented && event.button === 0 && !event.altKey && !event.ctrlKey
+      && !event.metaKey && !event.shiftKey) {
+      event.preventDefault();
+      navigate(albumPath, { state: { fromCollection: true, collectionReturn: onOpen(album.slug) } });
+    }
+  }
 
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger asChild>
-        <button
-          type="button"
-          aria-label={`${album.album} by ${album.artist}`}
-          className="group relative block w-full cursor-pointer overflow-hidden rounded-md bg-surface text-left shadow-lg transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
-        >
-          <span className="block aspect-square w-full overflow-hidden">
-            <img
-              src={`${import.meta.env.BASE_URL}${getAlbumThumbnailPath(album.image)}`}
-              alt=""
-              loading={prioritizeCover ? 'eager' : 'lazy'}
-              fetchPriority={prioritizeCover ? 'high' : undefined}
-              decoding="async"
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-            />
-          </span>
-
-          <span className="absolute inset-0 z-10 flex translate-y-full flex-col justify-end bg-overlay p-4 transition-transform duration-300 group-hover:translate-y-0 group-focus-visible:translate-y-0">
-            <span className="line-clamp-1 font-serif text-lg font-bold leading-tight text-text-primary">
-              {album.album}
-            </span>
-            <span className="text-xs text-accent/90">{album.artist}</span>
-            <span className="mb-2 text-xs">{album.year}</span>
-            <span className="line-clamp-2 text-[10px] leading-relaxed text-text-muted">
-              {album.summary}
-            </span>
-          </span>
-        </button>
-      </Dialog.Trigger>
-
-      {open && (
-        <Suspense fallback={<span role="status" className="sr-only">Loading album preview…</span>}>
-          <AlbumDialog album={album} />
-        </Suspense>
-      )}
-    </Dialog.Root>
+    <Link
+      className="collection-card"
+      id={`collection-album-${album.slug}`}
+      to={albumPath}
+      onClick={openAlbum}
+    >
+      <span className="collection-card-cover">
+        <img
+          src={`${import.meta.env.BASE_URL}${getAlbumThumbnailPath(album.image)}`}
+          alt=""
+          width={480}
+          height={480}
+          loading={prioritizeCover ? 'eager' : 'lazy'}
+          fetchPriority={prioritizeCover ? 'high' : undefined}
+          decoding="async"
+        />
+      </span>
+      <span className="collection-card-caption">
+        <span className="collection-card-title">{album.album}</span>
+        <span className="collection-card-artist">{album.artist}</span>
+        <span className="collection-card-rank">
+          <span className="sr-only">Rank </span>{String(album.rank).padStart(2, '0')}
+        </span>
+      </span>
+    </Link>
   );
 }

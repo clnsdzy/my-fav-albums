@@ -1,0 +1,103 @@
+.album-admin {
+  padding-block-end: clamp(3rem, 6vw, 5.5rem);
+}
+
+.album-admin__navigation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.65rem;
+}
+
+.album-admin__title {
+  margin-block: clamp(0.8rem, 1.8vw, 1.5rem) clamp(1.25rem, 2.3vw, 2rem);
+  color: var(--ink);
+  font-size: clamp(2.5rem, 5.1vw, 4.4rem);
+  font-weight: 700;
+  line-height: 0.98;
+  overflow-wrap: anywhere;
+}
+
+.album-admin__title:focus {
+  outline: none;
+}
+
+.album-admin__notice,
+.album-admin__unlock {
+  padding: clamp(1rem, 2.3vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: var(--corner-radius);
+  background: var(--surface);
+}
+
+.album-admin__notice {
+  max-inline-size: 40rem;
+  margin-block-end: 1rem;
+}
+
+.album-admin__notice code {
+  font-size: 0.875em;
+  overflow-wrap: anywhere;
+}
+
+.album-admin__status {
+  color: var(--muted);
+}
+
+.album-admin__unlock {
+  display: grid;
+  max-inline-size: 24rem;
+  gap: 1rem;
+}
+
+.album-admin__pin {
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.album-admin__unlock .site-action {
+  justify-self: start;
+}
+
+.admin-input {
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--control-height);
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--control-line);
+  border-radius: var(--corner-radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 450;
+  line-height: 1.35;
+}
+
+.admin-input::placeholder {
+  color: var(--muted);
+}
+
+.admin-input[readonly] {
+  background-color: var(--bg);
+  color: var(--muted);
+}
+
+.admin-input::file-selector-button {
+  margin-inline-end: 0.65rem;
+  padding: 0.28rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.2rem;
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+@media (max-width: 48rem) {
+  .admin-input {
+    font-size: 1rem;
+  }
+}

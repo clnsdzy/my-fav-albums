@@ -1,5 +1,5 @@
 import { getAlbumThumbnailPath } from '../../src/lib/album-assets.js';
-import { albumSlugPattern, appleAlbumUrlPattern, spotifyIdPattern } from '../../src/lib/catalog-validation.js';
+import { albumSlugPattern, appleAlbumUrlPattern, normalizeYouTubeMusicAlbumUrl, spotifyIdPattern } from '../../src/lib/catalog-validation.js';
 
 export class AdminError extends Error {
   constructor(readonly status: number, message: string) {
@@ -67,7 +67,15 @@ export function parseAlbum(body: Record<string, unknown>) {
     throw new AdminError(400, 'Enter an Apple Music album URL with its numeric ID.');
   }
 
-  return { album, artist, genre, summary, year, rating, rank, slug, spotify_id: spotifyId, apple_url: appleUrl };
+  const fields = { album, artist, genre, summary, year, rating, rank, slug, spotify_id: spotifyId, apple_url: appleUrl };
+  if (body.youtube === undefined) return fields;
+
+  const youtube = typeof body.youtube === 'string' ? body.youtube.trim() : undefined;
+  const youtubeUrl = youtube ? normalizeYouTubeMusicAlbumUrl(youtube) : undefined;
+  if (youtube === undefined || youtube.length > 500 || (youtube && !youtubeUrl)) {
+    throw new AdminError(400, 'Enter a YouTube Music album or playlist URL.');
+  }
+  return { ...fields, youtube_music_url: youtubeUrl };
 }
 
 export type ArtworkLimits = { cover: number; thumbnail: number };

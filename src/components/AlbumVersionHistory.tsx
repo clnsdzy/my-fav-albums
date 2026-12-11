@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
+import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import { request } from '../lib/album-admin-api';
 import { getAlbumThumbnailPath } from '../lib/album-assets';
 import type { AlbumVersion, ManagedAlbum } from '../lib/album-management';
 import { secondaryClass } from './album-admin-styles';
+import './album-editor.css';
 
 const github = 'https://github.com/clnsdzy/my-fav-albums';
 const raw = 'https://raw.githubusercontent.com/clnsdzy/my-fav-albums';
@@ -37,45 +39,61 @@ export default function AlbumVersionHistory({ album, busy, onBack, onRestore }: 
   }, [album.slug, page, attempt]);
 
   return (
-    <section className="rounded-2xl border border-border-main bg-surface">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-main p-4 sm:p-5">
+    <section className="admin-editor-panel" aria-labelledby="album-history-title">
+      <header className="admin-editor-header">
         <div>
-          <h2 className="text-xl font-bold">Revision history</h2>
-          <p className="mt-1 text-sm text-text-muted">{album.album} · {album.artist}</p>
+          <h2 id="album-history-title" tabIndex={-1}>Revision history</h2>
+          <p>{album.album} · {album.artist}</p>
         </div>
-        <button type="button" className={secondaryClass} disabled={busy} onClick={onBack}>Back to albums</button>
-      </div>
-      {error && <div className="p-4">
-        <p role="alert" className="mb-3">{error}</p>
-        <button type="button" className={secondaryClass} onClick={() => { setError(''); setAttempt(count => count + 1); }}>Retry loading history</button>
-      </div>}
-      {versions.length > 0 && <ul className="divide-y divide-border-main">
-        {versions.map(version => (
-          <li key={version.commit} className="flex flex-wrap items-start gap-3 p-4 sm:p-5">
-            <img src={`${raw}/${version.commit}/public/${getAlbumThumbnailPath(version.album.image)}`}
-              alt="" width={56} height={56} loading="lazy" className="size-14 shrink-0 rounded-lg bg-bg object-cover" />
-            <div className="min-w-44 flex-1">
-              <p className="font-semibold">{version.album.album}</p>
-              <p className="text-sm text-text-muted">{version.album.artist} · {version.album.year} · {version.album.genre} · {version.album.rating}/5</p>
-              <p className="mt-1 text-sm text-text-muted"><time dateTime={version.date}>{dateFormat.format(new Date(version.date))}</time> · {version.message}</p>
-              <details className="mt-2 text-sm">
-                <summary className="cursor-pointer text-text-muted">Summary</summary>
-                <p className="mt-2 whitespace-pre-wrap break-words">{version.album.summary}</p>
-              </details>
-            </div>
-            <div className="flex items-center gap-3">
-              <a href={`${github}/commit/${version.commit}`} className="text-sm underline underline-offset-4" target="_blank" rel="noreferrer">View commit</a>
-              {version.current ? <span className="text-sm text-text-muted">Current</span> :
-                <button type="button" className={secondaryClass} disabled={busy} onClick={() => onRestore(version.commit)}>Restore version</button>}
-            </div>
-          </li>
-        ))}
-      </ul>}
-      {!error && loadedPage < page && <p role="status" className="p-4 text-sm text-text-muted">Loading history…</p>}
-      {!error && loadedPage === page && versions.length === 0 && !more && <p className="p-4 text-text-muted">No versions found.</p>}
-      {!error && loadedPage === page && more && <div className="p-4">
-        <button type="button" className={secondaryClass} disabled={busy} onClick={() => setPage(value => value + 1)}>Load older revisions</button>
-      </div>}
+        <button type="button" className={secondaryClass} disabled={busy} onClick={onBack}>
+          <ArrowLeft aria-hidden="true" size={16} /> Back to albums
+        </button>
+      </header>
+
+      {versions.length > 0 && (
+        <ul className="admin-history-list">
+          {versions.map(version => (
+            <li key={version.commit} className="admin-history-row">
+              <img src={`${raw}/${version.commit}/public/${getAlbumThumbnailPath(version.album.image)}`}
+                alt="" width={56} height={56} loading="lazy" className="admin-history-cover" />
+              <div className="admin-history-details">
+                <div className="admin-history-title">
+                  <h3>{version.album.album}</h3>
+                  {version.current && <span>Current</span>}
+                </div>
+                <p>{version.album.artist} · {version.album.year} · {version.album.genre} · {version.album.rating}/5</p>
+                <p><time dateTime={version.date}>{dateFormat.format(new Date(version.date))}</time> · {version.message}</p>
+                <details className="admin-history-notes">
+                  <summary>Album notes</summary>
+                  <p>{version.album.summary}</p>
+                </details>
+              </div>
+              <div className="admin-history-actions">
+                <a href={`${github}/commit/${version.commit}`} className={secondaryClass} target="_blank" rel="noreferrer">
+                  View commit <ArrowUpRight aria-hidden="true" size={14} />
+                </a>
+                {!version.current && (
+                  <button type="button" className={secondaryClass} disabled={busy} onClick={() => onRestore(version.commit)}>Restore version</button>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {error && (
+        <div className="admin-history-status">
+          <p role="alert">{error}</p>
+          <button type="button" className={secondaryClass} disabled={busy} onClick={() => { setError(''); setAttempt(count => count + 1); }}>Retry loading history</button>
+        </div>
+      )}
+      {!error && loadedPage < page && <p role="status" className="admin-history-status">Loading history…</p>}
+      {!error && loadedPage === page && versions.length === 0 && !more && <p className="admin-history-status">No versions found.</p>}
+      {!error && loadedPage === page && more && (
+        <div className="admin-history-status">
+          <button type="button" className={secondaryClass} disabled={busy} onClick={() => setPage(value => value + 1)}>Load older revisions</button>
+        </div>
+      )}
     </section>
   );
 }
