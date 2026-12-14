@@ -75,7 +75,7 @@ function PublishNotice({ receipt, active, noticeRef }: {
           <button type="button" onClick={() => { setPaused(false); setCheck(count => count + 1); }}>Check again</button>
         )}
         {slug && active && (!commit || status?.state === 'success') && (
-          <a href={`${base}${commit ? 'album/' : '#/album/'}${slug}`}>Open album</a>
+          <a href={`${base}${base === '/' ? '' : '#/'}album/${slug}`}>Open album</a>
         )}
       </div>
     </aside>

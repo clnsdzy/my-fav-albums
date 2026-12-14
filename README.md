@@ -28,7 +28,7 @@ A personally curated archive showcasing my all-time favorite music records. This
 
 ## Deploying
 
-The Vercel build uses `vercel.json` to serve the gallery at the domain root. Use `npm run deploy` to publish at `/my-fav-albums/` on GitHub Pages.
+The Vercel build serves clean URLs from the domain root and upgrades old hash links. Use `npm run deploy` to publish the hash-routed build at `/my-fav-albums/` on GitHub Pages.
 
 ## Managing albums
 
@@ -36,7 +36,7 @@ Set `ALBUM_ADMIN_PIN` to a 6–12 digit PIN in the gitignored `.env.local` file 
 
 The local form writes to `src/album-catalog.json` and `public/images/`. Review the changes and run `npm run check:catalog` before publishing.
 
-On Vercel, open the [Album Manager](https://my-fav-albums.vercel.app/#/admin). The online editor commits catalog and artwork changes together on `main` and shows the deployment status. Open an album’s history to review its GitHub revisions and restore earlier details and artwork. Archived albums are hidden from the gallery and return at the end of the active order when restored. Pull `main` before editing the catalog locally.
+On Vercel, open the [Album Manager](https://my-fav-albums.vercel.app/admin). The online editor commits catalog and artwork changes together on `main` and shows the deployment status. Open an album’s history to review its GitHub revisions and restore earlier details and artwork. Archived albums are hidden from the gallery and return at the end of the active order when restored. Pull `main` before editing the catalog locally.
 
 To enable the Vercel editor, add a new random 12-digit `ALBUM_ADMIN_PIN` and a fine-grained `ALBUM_ADMIN_GITHUB_TOKEN` as Production Secrets. Scope the token to `clnsdzy/my-fav-albums` with Contents read and write. Enable a Vercel Firewall rate limit on `POST /api/album-admin/session` before setting `VITE_ALBUM_ADMIN_ENABLED=true` for Production and redeploying.
 

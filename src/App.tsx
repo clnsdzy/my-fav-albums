@@ -1,5 +1,5 @@
 import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react';
-import { HashRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useMatch, useNavigate } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useMatch, useNavigate } from 'react-router-dom';
 import { Disc3 } from 'lucide-react';
 import { ThemeToggle } from './components/ThemeToggle';
 import type { AlbumDetailPosition } from './pages/AlbumDetails';
@@ -8,6 +8,7 @@ import { Playlists } from './pages/Playlists';
 import type { CollectionView } from './types';
 import './public-app.css';
 
+const Router = import.meta.env.BASE_URL === '/' ? BrowserRouter : HashRouter;
 const AlbumDetails = lazy(() => import('./pages/AlbumDetails'));
 const AlbumAdmin = import.meta.env.DEV || import.meta.env.VITE_ALBUM_ADMIN_ENABLED === 'true'
   ? lazy(() => import('./pages/AlbumAdmin'))
@@ -168,8 +169,8 @@ export default function App() {
   }, [theme]);
 
   return (
-    <HashRouter>
+    <Router>
       <SiteRoutes theme={theme} toggleTheme={() => setTheme(current => current === 'dark' ? 'light' : 'dark')} />
-    </HashRouter>
+    </Router>
   );
 }

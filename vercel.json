@@ -4,6 +4,9 @@
   "buildCommand": "npm run build -- --base=/",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/album/:albumId", "destination": "/index.html" }
+    { "source": "/album/:albumId", "destination": "/index.html" },
+    { "source": "/admin", "destination": "/index.html" },
+    { "source": "/playlists", "destination": "/index.html" },
+    { "source": "/playlists/:id", "destination": "/index.html" }
   ]
 }
