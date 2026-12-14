@@ -21,7 +21,10 @@ export async function lookup(key: string, signal?: AbortSignal): Promise<Playlis
   if (!response.ok) throw new Error('Spotify is unavailable.');
   const data = await response.json();
   if (data?.id !== id) throw new Error('Invalid playlist response.');
-  return data;
+  const description = document.createElement('textarea');
+  // Decode entities while keeping literal markup as text.
+  description.innerHTML = data.description.replaceAll('<', '&lt;');
+  return { ...data, description: description.value };
 }
 
 export function CollectionSwitch({ playlists, albums, onLeave }: {
@@ -105,8 +108,8 @@ export function Playlists({ albums, scroll }: { albums?: CollectionView; scroll:
           <h1>{selected.name}</h1>
           <Stats playlist={selected} />
           <p>{selected.description}</p>
-          {selected.private ? <p>Private on Spotify. Playback is limited to listeners with access.</p> :
-            <a className="playlist-open" href={'https://open.spotify.com/playlist/' + id} target="_blank" rel="noreferrer">Open in Spotify ↗</a>}
+          {selected.private && <p>Private on Spotify. Sign in to Spotify with an account that has access to play it.</p>}
+          <a className="playlist-open" href={'https://open.spotify.com/playlist/' + id} target="_blank" rel="noreferrer">Open in Spotify ↗</a>
         </div>
         {!selected.private && <iframe title={selected.name + ' tracklist and player'} src={'https://open.spotify.com/embed/playlist/' + id}
           allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" height="480" width="100%" />}
