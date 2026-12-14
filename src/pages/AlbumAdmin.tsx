@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 're
 import { ArrowLeft, Lock, LockOpen } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import AlbumManager from '../components/AlbumManager';
+import PlaylistManager from '../components/PlaylistManager';
 import { inputClass, secondaryClass, submitClass } from '../components/album-admin-styles';
 import { request, RequestError } from '../lib/album-admin-api';
 import './album-admin.css';
@@ -82,7 +83,8 @@ export default function AlbumAdmin() {
           </button>
         )}
       </div>
-      <h1 className="album-admin__title" ref={heading} tabIndex={-1}>Album Manager</h1>
+      <h1 className="album-admin__title" ref={heading} tabIndex={-1}>Manage collection</h1>
+      {status === 'unlocked' && <PlaylistManager />}
       {error && <p role="alert" className="album-admin__notice">{error}</p>}
       {status === 'loading' && <p role="status" className="album-admin__status">Checking editor access…</p>}
       {status === 'unconfigured' && (

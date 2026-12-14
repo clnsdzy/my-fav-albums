@@ -5,6 +5,7 @@ import { MY_ALBUMS } from '../albums';
 import { AlbumCard } from '../components/AlbumCard';
 import type { Album, CollectionView } from '../types';
 import './collection.css';
+import { CollectionSwitch } from './Playlists';
 
 type FilterName = 'genre' | 'year' | 'rating';
 type SelectionName = FilterName | 'sort';
@@ -73,6 +74,7 @@ function CollectionSelect({ label, selected, options, onChange }: {
 }
 
 interface CollectionProps {
+  onSwitch: (view: CollectionView) => void;
   listeningStatus?: ReactNode;
   scrollPosition: number;
   focusedAlbumSlug?: string;
@@ -81,6 +83,7 @@ interface CollectionProps {
 }
 
 export default function Collection({
+  onSwitch,
   listeningStatus,
   scrollPosition,
   focusedAlbumSlug,
@@ -133,6 +136,7 @@ export default function Collection({
 
   return (
     <main className="site-container collection-page" id="main-content" tabIndex={-1}>
+      <CollectionSwitch onLeave={() => onSwitch(saveScrollPosition(window.scrollY, '', filtersOpen))} />
       <div className="collection-intro">
         <div className="collection-intro-copy">
           <h1>My Top Albums</h1>

@@ -6,6 +6,8 @@ import type { Plugin } from 'vite';
 import { catalogView, prepareCatalogChange, receipt } from '../server/album-admin/catalog';
 import { AdminError } from '../server/album-admin/upload';
 import type { Album } from '../src/types';
+import { createPlaylistResponse } from '../spotify-status/playlists';
+import { updatePlaylists } from '../server/album-admin/playlists';
 
 const pinPattern = /^\d{6,12}$/;
 const sessionLifetime = 8 * 60 * 60 * 1000;
@@ -98,7 +100,9 @@ function pinHash(pin: string) {
   return createHash('sha256').update(pin).digest();
 }
 
-export function albumAdmin(pin: string): Plugin {
+export function albumAdmin(pin: string, spotify: Record<string, string>): Plugin {
+  const lookup = createPlaylistResponse(spotify.SPOTIFY_CLIENT_ID, spotify.SPOTIFY_REFRESH_TOKEN);
+  let savingPlaylists = false;
   return {
     name: 'local-album-admin',
     apply: 'serve',
@@ -154,6 +158,26 @@ export function albumAdmin(pin: string): Plugin {
           if (authenticated) session = undefined;
           res.setHeader('Set-Cookie', `${cookieName}=; ${cookieOptions}; Max-Age=0`);
           return reply(res, 200, { authenticated: false });
+        }
+
+        if (route === '/playlists') {
+          if (!authenticated) throw new AdminError(401, 'Unlock the editor first.');
+          const file = resolve(server.config.root, 'src/playlist-catalog.json');
+          const read = async () => JSON.parse(await readFile(file, 'utf8'));
+          if (req.method === 'GET') return reply(res, 200, { ids: await read() });
+          if (req.method === 'POST') {
+            const body = await readJson(req, 65536);
+            if (savingPlaylists) throw new AdminError(409, 'Another save is in progress.');
+            savingPlaylists = true;
+            try {
+              const ids = await updatePlaylists(await read(), body, lookup);
+              await writeFile(file + '.tmp', JSON.stringify(ids, null, 2) + '\n');
+              await rename(file + '.tmp', file);
+              return reply(res, 200, { ids });
+            } finally {
+              savingPlaylists = false;
+            }
+          }
         }
 
         if (route === '/albums') {

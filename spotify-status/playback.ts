@@ -49,12 +49,9 @@ async function requestSpotify(url: string, options: RequestInit) {
   return response;
 }
 
-export function createSpotifyStatusResponse(clientId?: string, initialRefreshToken?: string) {
+export function createAccessToken(clientId?: string, initialRefreshToken?: string) {
   let refreshToken = initialRefreshToken?.trim();
   let accessToken: { value: string; expiresAt: number } | undefined;
-  let cached: Result | undefined;
-  let pending: Promise<Result> | undefined;
-
   async function getAccessToken() {
     if (!clientId || !refreshToken) throw new SpotifyError('reauthorization_required', 600);
     if (accessToken && accessToken.expiresAt > Date.now()) return accessToken.value;
@@ -84,13 +81,21 @@ export function createSpotifyStatusResponse(clientId?: string, initialRefreshTok
     return accessToken.value;
   }
 
+  return Object.assign(getAccessToken, { invalidate() { accessToken = undefined; } });
+}
+
+export function createSpotifyStatusResponse(clientId?: string, initialRefreshToken?: string) {
+  const getAccessToken = createAccessToken(clientId, initialRefreshToken);
+  let cached: Result | undefined;
+  let pending: Promise<Result> | undefined;
+
   async function load(): Promise<Result> {
     try {
       const token = await getAccessToken();
       const headers = { Authorization: `Bearer ${token}` };
       const response = await requestSpotify(spotifyApi, { headers });
       if (!response.ok) {
-        if (response.status === 401) accessToken = undefined;
+        if (response.status === 401) getAccessToken.invalidate();
         throw new SpotifyError(`playback_http_${response.status}`);
       }
 

@@ -59,3 +59,13 @@ The aim is to get to 50 music albums by the end of 2026.
 
 ## Footnotes
 * and counting. The aim is to get to 50 music albums by the end of 2026.
+
+## Featured Spotify playlists
+
+Deploy the updated spotify-status project alongside the gallery. Its /api/playlists route uses the same server credentials as /api/now-playing. Set VITE_SPOTIFY_STATUS_URL to the full now-playing URL for both the gallery build and the online admin functions. Local development uses the credentials in .env.local.
+
+Open #/admin and expand Spotify playlists. Paste a full open.spotify.com playlist URL. Each add, reorder or removal saves immediately. The online editor commits the ordered IDs to src/playlist-catalog.json on main. Local edits update that file on disk. Removing a feature leaves Spotify unchanged.
+
+The gallery at #/playlists checks public visibility and ownership by clnsdzy on lookup. The hosted response can be cached for one minute. The Spotify embed supplies the tracklist. Duration appears when Spotify returns timings for every track in the initial response.
+
+Run node --import tsx --test scripts/playlists.test.ts for offline checks.

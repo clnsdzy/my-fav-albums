@@ -4,6 +4,7 @@ import { Disc3 } from 'lucide-react';
 import { ThemeToggle } from './components/ThemeToggle';
 import type { AlbumDetailPosition } from './pages/AlbumDetails';
 import Collection from './pages/Collection';
+import { Playlists } from './pages/Playlists';
 import type { CollectionView } from './types';
 import './public-app.css';
 
@@ -23,7 +24,7 @@ function SiteFooter({ showManagerLink }: { showManagerLink: boolean }) {
     <footer className="site-footer">
       <div className="site-container site-footer-inner">
         <p>Curated by <a href="https://x.com/clnsdzy" target="_blank" rel="noopener noreferrer">Collins</a></p>
-        {showManagerLink && <Link to="/admin">Manage albums</Link>}
+        {showManagerLink && <Link to="/admin">Manage collection</Link>}
       </div>
     </footer>
   );
@@ -76,6 +77,8 @@ function SiteRoutes({ theme, toggleTheme }: ThemeProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const collectionPositions = useRef(new Map<string, CollectionView>());
+  const lastAlbums = useRef<CollectionView | undefined>(undefined);
+  const playlistScroll = useRef(0);
   const albumPositions = useRef(new Map<string, AlbumDetailPosition>());
   const albumEntryKey = location.key === 'default'
     ? window.history.state?.albumPositionKey as string | undefined
@@ -113,6 +116,7 @@ function SiteRoutes({ theme, toggleTheme }: ThemeProps) {
       )}>
         <Route index element={(
           <Collection
+            onSwitch={view => { lastAlbums.current = view; }}
             scrollPosition={collectionPosition?.position ?? 0}
             focusedAlbumSlug={collectionPosition?.slug}
             initialFiltersOpen={collectionPosition?.filtersOpen}
@@ -124,6 +128,7 @@ function SiteRoutes({ theme, toggleTheme }: ThemeProps) {
             listeningStatus={NowPlaying && <Suspense fallback={null}><NowPlaying endpoint={spotifyEndpoint} /></Suspense>}
           />
         )} />
+        <Route path="/playlists/:id?" element={<Playlists albums={lastAlbums.current} scroll={playlistScroll} />} />
         <Route
           path="/album/:albumId"
           element={(
