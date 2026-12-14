@@ -66,6 +66,10 @@ Deploy the updated spotify-status project alongside the gallery. Its /api/playli
 
 Open #/admin and expand Spotify playlists. Paste a full open.spotify.com playlist URL. Each add, reorder or removal saves immediately. The online editor commits the ordered IDs to src/playlist-catalog.json on main. Local edits update that file on disk. Removing a feature leaves Spotify unchanged.
 
-The gallery at #/playlists checks public visibility and ownership by clnsdzy on lookup. The hosted response can be cached for one minute. The Spotify embed supplies the tracklist. Duration appears when Spotify returns timings for every track in the initial response.
+The gallery at #/playlists reads the current order from /api/featured on entry and when the window regains focus. The standalone Spotify service handles public playlists by clnsdzy. Its response can be cached for one minute. The Spotify embed supplies the tracklist. Duration appears when Spotify returns timings for every track in the initial response.
+
+For private playlists, run `npm run spotify:authorize -- --playlists` after configuring SPOTIFY_CLIENT_ID. Grant read-only playlist access and set SPOTIFY_PLAYLIST_TOKEN from .env.local as a sensitive production variable on the gallery project. Keep that token separate from playback credentials. Redeploy the gallery after changing credentials.
+
+The dashboard checkbox allows public display of the selected playlist’s details even when Spotify marks it private. It stores a private: prefix on the ID in Git. The public metadata route checks that exact entry on main and verifies ownership before returning details. Removing the entry stops future lookups but does not erase Git history. Private playlists have no embedded player. To change sharing for an existing playlist, submit its link again with the desired option selected.
 
 Run node --import tsx --test scripts/playlists.test.ts for offline checks.

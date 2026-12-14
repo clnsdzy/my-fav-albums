@@ -5,9 +5,10 @@ import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 
 const envPath = fileURLToPath(new URL('../.env.local', import.meta.url));
+const privatePlaylists = process.argv[2] === '--playlists';
 if (existsSync(envPath)) process.loadEnvFile(envPath);
 
-const clientId = (process.argv[2] ?? process.env.SPOTIFY_CLIENT_ID ?? '').trim();
+const clientId = ((privatePlaylists ? undefined : process.argv[2]) ?? process.env.SPOTIFY_CLIENT_ID ?? '').trim();
 if (!/^[a-f0-9]{32}$/i.test(clientId)) {
   console.error('Run npm run spotify:authorize -- <client-id> with the Client ID from your Spotify app.');
   process.exit(1);
@@ -21,7 +22,7 @@ authorize.search = new URLSearchParams({
   client_id: clientId,
   response_type: 'code',
   redirect_uri: redirect.href,
-  scope: 'user-read-playback-state user-read-recently-played',
+  scope: privatePlaylists ? 'playlist-read-private' : 'user-read-playback-state user-read-recently-played',
   state,
   code_challenge_method: 'S256',
   code_challenge: createHash('sha256').update(verifier).digest('base64url'),
@@ -70,9 +71,13 @@ const server = createServer(async (request, response) => {
     }
 
     const original = existsSync(envPath) ? await readFile(envPath, 'utf8') : '';
-    const otherSettings = original.replace(/^(?:export[ \t]+)?(?:SPOTIFY_CLIENT_ID|SPOTIFY_REFRESH_TOKEN)[ \t]*=.*(?:\r?\n|$)/gm, '');
+    const otherSettings = privatePlaylists
+      ? original.replace(/^SPOTIFY_PLAYLIST_TOKEN=.*(?:\r?\n|$)/gm, '')
+      : original.replace(/^(?:export[ \t]+)?(?:SPOTIFY_CLIENT_ID|SPOTIFY_REFRESH_TOKEN)[ \t]*=.*(?:\r?\n|$)/gm, '');
     const lineBreak = otherSettings && !otherSettings.endsWith('\n') ? '\n' : '';
-    const settings = `SPOTIFY_CLIENT_ID=${clientId}\nSPOTIFY_REFRESH_TOKEN=${JSON.stringify(token.refresh_token)}\n`;
+    const settings = privatePlaylists
+      ? `SPOTIFY_PLAYLIST_TOKEN=${JSON.stringify(token.refresh_token)}\n`
+      : `SPOTIFY_CLIENT_ID=${clientId}\nSPOTIFY_REFRESH_TOKEN=${JSON.stringify(token.refresh_token)}\n`;
     await writeFile(envPath, otherSettings + lineBreak + settings, { mode: 0o600 });
     return finish(response, 200, 'Spotify authorized. Credentials were saved to the gitignored .env.local file.');
   } catch {

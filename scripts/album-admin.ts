@@ -7,7 +7,7 @@ import { catalogView, prepareCatalogChange, receipt } from '../server/album-admi
 import { AdminError } from '../server/album-admin/upload';
 import type { Album } from '../src/types';
 import { createPlaylistResponse } from '../spotify-status/playlists';
-import { updatePlaylists } from '../server/album-admin/playlists';
+import { rawId, updatePlaylists } from '../server/album-admin/playlists';
 
 const pinPattern = /^\d{6,12}$/;
 const sessionLifetime = 8 * 60 * 60 * 1000;
@@ -102,6 +102,7 @@ function pinHash(pin: string) {
 
 export function albumAdmin(pin: string, spotify: Record<string, string>): Plugin {
   const lookup = createPlaylistResponse(spotify.SPOTIFY_CLIENT_ID, spotify.SPOTIFY_REFRESH_TOKEN);
+  const privateLookup = createPlaylistResponse(spotify.SPOTIFY_CLIENT_ID, spotify.SPOTIFY_PLAYLIST_TOKEN);
   let savingPlaylists = false;
   return {
     name: 'local-album-admin',
@@ -170,7 +171,8 @@ export function albumAdmin(pin: string, spotify: Record<string, string>): Plugin
             if (savingPlaylists) throw new AdminError(409, 'Another save is in progress.');
             savingPlaylists = true;
             try {
-              const ids = await updatePlaylists(await read(), body, lookup);
+              const ids = await updatePlaylists(await read(), body, key =>
+                key.startsWith('private:') ? privateLookup(rawId(key), true) : lookup(key));
               await writeFile(file + '.tmp', JSON.stringify(ids, null, 2) + '\n');
               await rename(file + '.tmp', file);
               return reply(res, 200, { ids });

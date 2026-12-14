@@ -13,7 +13,7 @@ export default defineConfig(({ command, isPreview, mode }) => {
       react(),
       tailwindcss(),
       local && albumAdmin(loadEnv(mode, process.cwd(), 'ALBUM_ADMIN_').ALBUM_ADMIN_PIN ?? '', spotify),
-      local && spotifyDev(spotify.SPOTIFY_CLIENT_ID, spotify.SPOTIFY_REFRESH_TOKEN),
+      local && spotifyDev(spotify.SPOTIFY_CLIENT_ID, spotify.SPOTIFY_REFRESH_TOKEN, spotify.SPOTIFY_PLAYLIST_TOKEN),
     ],
     base: '/my-fav-albums/',
   };

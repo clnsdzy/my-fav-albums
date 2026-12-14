@@ -7,14 +7,16 @@ import catalog from '../playlist-catalog.json';
 import logo from '../assets/streaming/spotify.svg';
 import './playlists.css';
 
-const ids: string[] = catalog;
+const featured = import.meta.env.BASE_URL + 'api/featured';
 const endpoint = import.meta.env.DEV
   ? import.meta.env.BASE_URL + 'api/playlists'
   : import.meta.env.VITE_SPOTIFY_STATUS_URL?.replace(/now-playing$/, 'playlists');
 
-export async function lookup(id: string, signal?: AbortSignal): Promise<Playlist | null> {
-  if (!endpoint) throw new Error('Spotify is not configured.');
-  const response = await fetch(endpoint + '?id=' + id, { signal });
+export async function lookup(key: string, signal?: AbortSignal): Promise<Playlist | null> {
+  const id = key.replace(/^private:/, '');
+  const service = key.startsWith('private:') ? featured : endpoint;
+  if (!service) throw new Error('Spotify is not configured.');
+  const response = await fetch(service + '?id=' + id, { signal });
   if (response.status === 404) return null;
   if (!response.ok) throw new Error('Spotify is unavailable.');
   const data = await response.json();
@@ -59,13 +61,27 @@ export function Playlists({ albums, scroll }: { albums?: CollectionView; scroll:
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
-    Promise.allSettled(ids.map(key => lookup(key, controller.signal))).then(results => {
+    async function refresh() {
+      let ids: string[] = catalog;
+      try {
+        const response = await fetch(featured, { signal: controller.signal, cache: 'no-store' });
+        const data = await response.json();
+        if (Array.isArray(data?.ids)) ids = data.ids;
+      } catch {
+        if (controller.signal.aborted) return;
+      }
+      const results = await Promise.allSettled(ids.map(key => lookup(key, controller.signal)));
       if (controller.signal.aborted) return;
       setList(results.flatMap(result => result.status === 'fulfilled' && result.value ? [result.value] : []));
       setFailed(results.some(result => result.status === 'rejected'));
       setLoading(false);
-    });
-    return () => controller.abort();
+    }
+    void refresh();
+    window.addEventListener('focus', refresh);
+    return () => {
+      window.removeEventListener('focus', refresh);
+      controller.abort();
+    };
   }, [attempt]);
 
   useLayoutEffect(() => {
@@ -89,10 +105,11 @@ export function Playlists({ albums, scroll }: { albums?: CollectionView; scroll:
           <h1>{selected.name}</h1>
           <Stats playlist={selected} />
           <p>{selected.description}</p>
-          <a className="playlist-open" href={'https://open.spotify.com/playlist/' + id} target="_blank" rel="noreferrer">Open in Spotify ↗</a>
+          {selected.private ? <p>Private on Spotify. Playback is limited to listeners with access.</p> :
+            <a className="playlist-open" href={'https://open.spotify.com/playlist/' + id} target="_blank" rel="noreferrer">Open in Spotify ↗</a>}
         </div>
-        <iframe title={selected.name + ' tracklist and player'} src={'https://open.spotify.com/embed/playlist/' + id}
-          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" height="480" width="100%" />
+        {!selected.private && <iframe title={selected.name + ' tracklist and player'} src={'https://open.spotify.com/embed/playlist/' + id}
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" height="480" width="100%" />}
       </article> : !failed && <p>This playlist is unavailable.</p>
       : list.length ? <ul className="collection-grid" aria-label="Playlists">
         {list.map(p => <li key={p.id}>

@@ -193,7 +193,7 @@ export async function publishAlbumChange(token: string, body: Record<string, unk
   }
   throw new AdminError(409, 'The catalog changed during the upload. Try saving again.');
 }
-import { updatePlaylists } from './playlists.js';
+import { privateLookup, rawId, updatePlaylists } from './playlists.js';
 
 export async function playlistCatalog(token: string, body?: Record<string, unknown>) {
   const github = githubClient(token);
@@ -202,6 +202,7 @@ export async function playlistCatalog(token: string, body?: Record<string, unkno
   const current: string[] = JSON.parse(Buffer.from(file.content, 'base64').toString());
   if (!body) return { ids: current };
   const ids = await updatePlaylists(current, body, id => {
+    if (id.startsWith('private:')) return privateLookup(rawId(id), true);
     const endpoint = process.env.VITE_SPOTIFY_STATUS_URL;
     if (!endpoint) throw new AdminError(503, 'Configure VITE_SPOTIFY_STATUS_URL first.');
     return fetch(new URL('playlists?id=' + id, endpoint), { signal: AbortSignal.timeout(10000) });

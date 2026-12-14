@@ -8,6 +8,7 @@ export default function PlaylistManager() {
   const [ids, setIds] = useState<string[]>();
   const [names, setNames] = useState<Record<string, string>>({});
   const [url, setUrl] = useState('');
+  const [sharePrivate, setSharePrivate] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
 
@@ -38,7 +39,8 @@ export default function PlaylistManager() {
       });
       setIds(result.ids);
       setUrl('');
-      setMessage(import.meta.env.DEV ? 'Saved locally.' : 'Saved. Changes appear after deployment.');
+      setSharePrivate(false);
+      setMessage(import.meta.env.DEV ? 'Saved locally.' : 'Saved. Open Playlists to see the updated gallery.');
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Could not save.');
     } finally {
@@ -55,13 +57,21 @@ export default function PlaylistManager() {
 
   return <details className="playlist-manager">
     <summary>Spotify playlists {ids && '(' + ids.length + ')'}</summary>
-    <p>Add public playlists by clnsdzy. Each change saves immediately.</p>
+    <p>Add playlists by clnsdzy. Each change saves immediately.</p>
+    <label>
+      <input type="checkbox" checked={sharePrivate} disabled={busy}
+        onChange={event => setSharePrivate(event.target.checked)} /> Feature this playlist even when private on Spotify
+    </label>
+    {sharePrivate && <p>Everyone can see its name, artwork, description and track count. Its ID will remain in Git history. Spotify playback permissions stay unchanged.</p>}
     <form onSubmit={event => {
       event.preventDefault();
       const id = url.trim().match(/^https:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/)?playlist\/([a-zA-Z0-9]{22})\/?(?:[?#].*)?$/)?.[1];
       if (!id || !ids) return setMessage('Paste a Spotify playlist link from open.spotify.com.');
-      if (ids.includes(id)) return setMessage('That playlist is already featured.');
-      void save([...ids, id]);
+      const key = sharePrivate ? 'private:' + id : id;
+      if (ids.includes(key)) return setMessage('That playlist is already featured.');
+      const index = ids.findIndex(item => item.replace(/^private:/, '') === id);
+      if (sharePrivate && !window.confirm('Publish this playlist’s details to everyone, even when private on Spotify?')) return;
+      void save(index < 0 ? [...ids, key] : ids.map((item, i) => i === index ? key : item));
     }}>
       <input aria-label="Spotify playlist URL" placeholder="https://open.spotify.com/playlist/…" type="url" required
         value={url} disabled={busy} onChange={event => setUrl(event.target.value)} />
@@ -69,7 +79,7 @@ export default function PlaylistManager() {
     </form>
     <p role="status">{message}</p>
     <ol>{ids?.map((id, i) => <li key={id}>
-      <a href={'https://open.spotify.com/playlist/' + id} target="_blank" rel="noreferrer">{i + 1}. {names[id] || id}</a>
+      <a href={'https://open.spotify.com/playlist/' + id.replace(/^private:/, '')} target="_blank" rel="noreferrer">{i + 1}. {names[id] || id} {id.startsWith('private:') && '· Shared even if private'}</a>
       <button disabled={busy || !i} onClick={() => move(i, -1)}>Up</button>
       <button disabled={busy || i === ids.length - 1} onClick={() => move(i, 1)}>Down</button>
       <button disabled={busy} onClick={() => {
