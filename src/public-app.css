@@ -191,6 +191,10 @@ body:has(.public-app) {
   letter-spacing: -0.025em;
 }
 
+.site-collection-shortcut {
+  display: none;
+}
+
 .site-mark {
   display: grid;
   width: 27px;
@@ -352,6 +356,26 @@ body:has(.public-app) {
   }
 
   .site-header--album .site-header-inner {
-    justify-content: flex-end;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+
+  .site-collection-shortcut {
+    display: inline-grid;
+    grid-column: 2;
+    min-block-size: var(--control-height);
+    place-items: center;
+    padding-inline: 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.85rem;
+    font-weight: 650;
+  }
+
+  .site-header--album .site-theme-toggle {
+    grid-column: 3;
+    justify-self: end;
   }
 }

@@ -31,10 +31,12 @@ function SiteFooter({ showManagerLink }: { showManagerLink: boolean }) {
 }
 
 function SiteLayout({ theme, toggleTheme, collectionView }: ThemeProps & { collectionView?: CollectionView }) {
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
   const inManager = pathname === '/admin';
   const inAlbum = useMatch('/album/:albumId') !== null;
   const collectionReturn = inAlbum ? collectionView : undefined;
+  const collectionTarget = collectionReturn ? { pathname: '/', search: collectionReturn.search } : '/';
+  const collectionState = collectionReturn ? { collectionReturn } : undefined;
 
   return (
     <div className="public-app">
@@ -55,13 +57,18 @@ function SiteLayout({ theme, toggleTheme, collectionView }: ThemeProps & { colle
         <div className="site-container site-header-inner">
           <Link
             className="site-wordmark"
-            to={collectionReturn ? { pathname: '/', search: collectionReturn.search } : '/'}
-            state={collectionReturn ? { collectionReturn } : undefined}
+            to={collectionTarget}
+            state={collectionState}
             aria-label="My Fav Albums, collection"
           >
             <span className="site-mark"><Disc3 aria-hidden="true" size={18} strokeWidth={1.6} /></span>
             <span className="site-wordmark-label">My Fav Albums</span>
           </Link>
+          {inAlbum && state?.fromRelatedAlbum === true && (
+            <Link className="site-collection-shortcut" to={collectionTarget} state={collectionState}>
+              Collection
+            </Link>
+          )}
           <ThemeToggle theme={theme} toggleTheme={toggleTheme} />
         </div>
       </header>
