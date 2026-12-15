@@ -66,12 +66,17 @@ export default function NowPlaying({ endpoint }: { endpoint: string }) {
           </span>
         )}
         <span className="listening-status-text">
-          <span className="listening-status-label">
-            <span aria-hidden="true" className={playing ? 'listening-status-dot is-playing' : 'listening-status-dot'} />
+          <span className={playing ? 'listening-status-label is-playing' : 'listening-status-label'}>
+            {playing ? (
+              <span aria-hidden="true" className="listening-status-equalizer">
+                <span /><span /><span />
+              </span>
+            ) : <span aria-hidden="true" className="listening-status-dot" />}
             {playing ? 'Now playing' : 'Last played'}
           </span>
           <span className="listening-status-track">
-            <strong>{track.title}</strong><span> · {track.artist}</span>
+            <strong>{track.title}</strong>
+            <span className="listening-status-artist">{track.artist}</span>
           </span>
         </span>
         <img src={spotifyIcon} className="listening-status-logo" alt="Spotify" width={22} height={22} />

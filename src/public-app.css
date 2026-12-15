@@ -311,23 +311,72 @@ body:has(.public-app) {
   background: var(--muted);
 }
 
-.listening-status-dot.is-playing {
-  background: var(--brand);
+.listening-status-label.is-playing {
+  color: #1ed760;
+}
+
+.light .listening-status-label.is-playing {
+  color: #087d36;
+}
+
+.listening-status-equalizer {
+  display: inline-flex;
+  align-items: end;
+  gap: 2px;
+  height: 10px;
+  flex: none;
+}
+
+.listening-status-equalizer span {
+  width: 2px;
+  height: 100%;
+  border-radius: 1px;
+  background: currentColor;
+  transform: scaleY(0.45);
+  transform-origin: bottom;
+  animation: listening-equalizer 650ms ease-in-out infinite alternate;
+}
+
+.listening-status-equalizer span:nth-child(2) {
+  transform: scaleY(0.9);
+  animation-delay: -430ms;
+}
+
+.listening-status-equalizer span:nth-child(3) {
+  transform: scaleY(0.65);
+  animation-delay: -210ms;
+}
+
+@keyframes listening-equalizer {
+  from { transform: scaleY(0.3); }
+  to { transform: scaleY(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .listening-status-equalizer span {
+    animation: none;
+  }
 }
 
 .listening-status-track {
   display: block;
-  overflow: hidden;
   color: var(--muted);
   font-size: 0.8125rem;
   line-height: 1.35;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .listening-status-track strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--ink);
   font-weight: 650;
+}
+
+.listening-status-artist {
+  display: block;
+  overflow-wrap: anywhere;
 }
 
 .listening-status-logo {
