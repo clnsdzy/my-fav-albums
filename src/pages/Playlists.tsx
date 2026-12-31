@@ -31,7 +31,7 @@ export function CollectionSwitch({ playlists, albums, onLeave }: {
   playlists?: boolean; albums?: CollectionView; onLeave?: () => void;
 }) {
   return <nav className="collection-switch" aria-label="Collection">
-    <Link aria-current={!playlists ? 'page' : undefined} to={'/' + (albums?.search ?? '')}
+    <Link aria-current={!playlists ? 'page' : undefined} to={'/' + (albums?.search || '?view=all')}
       state={{ collectionReturn: albums }} onClick={playlists ? onLeave : event => event.preventDefault()}>
       <Disc3 size={17} /> Albums
     </Link>

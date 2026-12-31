@@ -1,0 +1,29 @@
+.design-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+  border-radius: 999px;
+  color: inherit;
+  width: fit-content;
+}
+.design-switch button {
+  border: 0;
+  border-radius: 999px;
+  padding: 5px 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.design-switch button[aria-pressed="true"] {
+  background: color-mix(in srgb, currentColor 17%, transparent);
+}
+.design-switch button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

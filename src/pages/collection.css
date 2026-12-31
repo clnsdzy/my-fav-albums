@@ -30,103 +30,6 @@
   align-content: center;
 }
 
-.collection-toolbar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.75rem;
-  padding-block: 0.72rem 1.05rem;
-  border-block-start: 1px solid var(--line);
-}
-
-.collection-clear {
-  grid-column: 1 / -1;
-  min-block-size: var(--control-height);
-  justify-self: start;
-  padding-inline: 0.2rem;
-  border-radius: var(--corner-radius);
-  color: var(--brand);
-  font-size: 0.83rem;
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.collection-filter-toggle {
-  display: grid;
-  inline-size: var(--control-height);
-  justify-self: end;
-  place-items: center;
-}
-
-.collection-filter-controls {
-  display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  inline-size: min(100%, 42rem);
-  justify-self: end;
-  gap: 0.5rem 0.75rem;
-  padding: 0.85rem;
-  border: 1px solid var(--line);
-  border-radius: var(--corner-radius);
-  background: var(--bg);
-}
-
-.collection-filter-controls[hidden] {
-  display: none;
-}
-
-.collection-select {
-  display: grid;
-  min-inline-size: 0;
-  gap: 0.35rem;
-}
-
-.collection-select-label {
-  color: var(--muted);
-  font-size: 0.78rem;
-  font-weight: 600;
-}
-
-.collection-select-input {
-  position: relative;
-  display: block;
-}
-
-.collection-select select,
-.collection-filter-toggle {
-  min-block-size: var(--control-height);
-  border: 1px solid var(--control-line);
-  border-radius: var(--corner-radius);
-  background: var(--surface);
-  color: var(--ink);
-  cursor: pointer;
-  font-size: 0.875rem;
-  font-weight: 550;
-}
-
-.collection-select select {
-  display: block;
-  inline-size: 100%;
-  appearance: none;
-  padding: 0.4rem 1.6rem 0.4rem 0.6rem;
-  text-overflow: ellipsis;
-}
-
-.collection-select select option {
-  background: var(--surface);
-  color: var(--ink);
-}
-
-.collection-select-input > svg {
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-end: 0.5rem;
-  color: var(--muted);
-  translate: 0 -50%;
-  pointer-events: none;
-}
-
 .collection-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -253,13 +156,6 @@
     margin-block-start: 0.65rem;
   }
 
-  .collection-filter-controls {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .collection-select select {
-    font-size: 1rem;
-  }
 }
 
 @media (max-width: 37rem) {
@@ -271,16 +167,5 @@
   .collection-card-caption {
     gap: 0.13rem 0.3rem;
     padding-block-start: 0.55rem;
-  }
-}
-
-@media (max-width: 23rem) {
-  .collection-select select {
-    padding-inline: 0.45rem 1.25rem;
-  }
-
-  .collection-select-input > svg {
-    inset-inline-end: 0.3rem;
-    inline-size: 0.8rem;
   }
 }

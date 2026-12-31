@@ -1,0 +1,31 @@
+.turntable { position: relative; width: 100%; height: 100%; min-height: 110px; container-type: inline-size; }
+.turntable > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.light .turntable > svg { filter: brightness(1.08) saturate(.92); }
+.turntable__display {
+  position: absolute;
+  left: 61%; top: 58%; width: 34.4%; height: 31%;
+  display: flex; align-items: center; min-width: 0;
+  color: #ede9d6; font-family: inherit;
+  font-size: clamp(12px, 2cqw, 15px); line-height: 1.1;
+}
+.turntable__idle, .turntable__status { display: flex; align-items: center; gap: .4em; width: 100%; min-width: 0; }
+.turntable__idle img, .turntable__status img { width: 17px; height: 17px; flex: none; }
+.turntable__idle { color: #bdbda9; }
+.turntable__status { color: inherit; text-decoration: none; min-height: 100%; }
+.turntable__status:focus-visible { outline: 2px solid #b5ed76; outline-offset: 2px; }
+.turntable__status-text { display: grid; min-width: 0; flex: 1; }
+.turntable__status-text > span, .turntable__status-text > strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.turntable__status-text > span { color: #c8c5ad; font-size: 10px; }
+.turntable__record { animation: turntable-spin 1.8s linear infinite; animation-play-state: paused; }
+.turntable__arm {
+  transform-origin: 0 0;
+  transform: rotate(-10deg);
+  transition: transform 550ms cubic-bezier(.23, 1, .32, 1);
+}
+.turntable:has(.turntable__status[data-playing="true"]) .turntable__record { animation-play-state: running; }
+.turntable:has(.turntable__status[data-playing="true"]) .turntable__arm { transform: rotate(5deg); }
+@keyframes turntable-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .turntable__record { animation: none; }
+  .turntable__arm { transition: none; }
+}

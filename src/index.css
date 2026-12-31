@@ -1,9 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Funnel+Display:wght@300..800&display=swap');
+@import "@fontsource-variable/funnel-display";
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Funnel Display", sans-serif;
-  --font-serif: "Funnel Display", sans-serif;
+  --font-sans: "Funnel Display Variable", sans-serif;
+  --font-serif: "Funnel Display Variable", sans-serif;
   --color-accent: #c77dff;
   --color-accent-text: var(--accent-text);
   /* --color-accent: #fb8500; */

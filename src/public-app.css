@@ -7,7 +7,7 @@
 }
 
 .public-app {
-  --font-display: 'Outfit', 'Funnel Display', system-ui, sans-serif;
+  --font-display: 'Outfit', 'Funnel Display Variable', system-ui, sans-serif;
   --bg: #171715;
   --surface: #21211f;
   --line: #383834;
@@ -26,7 +26,7 @@
   background: var(--bg);
   color: var(--ink);
   color-scheme: dark;
-  font-family: 'Funnel Display', system-ui, sans-serif;
+  font-family: 'Funnel Display Variable', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -240,6 +240,20 @@ body:has(.public-app) {
   color: var(--brand);
   text-decoration-color: currentColor;
 }
+
+.studio > .site-footer {
+  border: 0;
+  color: #fff0d3;
+  background: url('./assets/oak-grain.svg') center / 420px 32px,
+    linear-gradient(#ad773c, #8e5427 20%, #713d1d 80%, #542e18);
+  box-shadow: inset 0 2px #edb77b, inset 0 -2px #603819;
+}
+
+.studio > .site-footer a { color: #fff0d3; text-decoration-color: #e6bc87; }
+.studio > .site-footer a:focus-visible { outline-color: #fff0d3; }
+.public-app > main { flex: 1 0 auto; }
+.public-app > .album-page { display: flex; flex-direction: column; }
+.public-app > .album-page > .listening-desk { margin-block-start: auto; }
 
 .site-theme-toggle {
   display: grid;

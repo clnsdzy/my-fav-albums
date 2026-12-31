@@ -20,4 +20,10 @@ export interface CollectionView {
   position: number;
   slug: string;
   filtersOpen: boolean;
+  wallSeed?: string;
+  focusWallAll?: boolean;
+  focusWallCrate?: boolean;
+  selectedSlug?: string;
+  focusTarget?: 'crate-current' | 'wall-back-link';
+  wallReturn?: CollectionView;
 }

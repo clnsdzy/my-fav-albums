@@ -1,0 +1,138 @@
+.crate-page {
+  padding-block: .4rem clamp(3rem, 6vw, 6rem);
+}
+
+.crate-navigation, .crate-actions {
+  display: flex;
+  align-items: center;
+}
+
+.crate-navigation {
+  justify-content: space-between;
+  gap: .5rem;
+  margin-block-end: .6rem;
+}
+
+.crate-actions { gap: clamp(2px, 1vw, 12px); }
+.crate-navigation :is(a, button) {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.crate-navigation :is(a, button):focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.crate-navigation :is(button[aria-expanded="true"], button[data-active="true"]) {
+  border-color: var(--control-line);
+  background: var(--brand-soft);
+}
+@media (hover: hover) and (pointer: fine) {
+  .crate-navigation :is(a, button):hover { background: var(--surface); color: var(--brand); }
+}
+
+.crate-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  margin-block: .5rem 1rem;
+}
+.crate-tools[hidden], .crate-results[hidden] { display: none; }
+.crate-search {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  min-block-size: 46px;
+  padding-inline: .75rem;
+  flex: 1 1 13rem;
+  min-inline-size: 0;
+  max-inline-size: 29rem;
+  border: 1px solid var(--control-line);
+  border-radius: .5rem;
+  background: var(--surface);
+  color: var(--muted);
+}
+.crate-search > svg { flex: none; }
+.crate-search:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+.studio .crate-search input:focus-visible { outline: none; }
+.crate-search input {
+  min-inline-size: 0;
+  inline-size: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+}
+.crate-search input::placeholder { color: var(--muted); }
+.crate-reset, .crate-empty button {
+  min-block-size: 44px;
+  padding-inline: .5rem;
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  cursor: pointer;
+}
+.crate-reset:disabled { visibility: hidden; }
+.crate-filters:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .65rem;
+  margin-block: .5rem 1rem;
+}
+.crate-filters label { display: grid; min-inline-size: 0; gap: .3rem; color: var(--muted); font-size: .85rem; font-weight: 600; }
+.crate-select { position: relative; min-inline-size: 0; }
+.crate-select select {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding-inline: .6rem 1.7rem;
+  appearance: none;
+  border: 1px solid var(--control-line);
+  border-radius: .45rem;
+  background: var(--surface);
+  color: var(--ink);
+  text-overflow: ellipsis;
+}
+.crate-select svg { position: absolute; inset-inline-end: .55rem; inset-block-start: 50%; transform: translateY(-50%); pointer-events: none; }
+.crate-secondary {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem 1rem;
+}
+.crate-secondary :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-block-size: 44px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.crate-secondary button[aria-expanded="true"] { color: var(--brand); }
+.crate-secondary :is(a, button):focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.crate-results { margin-block-start: clamp(2rem, 4vw, 4rem); border-block-start: 1px solid var(--line); padding-block-start: 1.5rem; }
+.crate-results h2 { font-family: var(--font-display); font-size: clamp(1.4rem, 2.5vw, 2rem); color: var(--ink); margin-block-end: 1.4rem; }
+.crate-empty { padding-block: 3rem; text-align: center; color: var(--muted); }
+.crate-listening { max-inline-size: 22rem; margin: 1.5rem auto 0; }
+
+@media (width <= 600px) {
+  .crate-filters:not([hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .crate-select select, .crate-search input { font-size: 1rem; }
+}
+@media (width <= 360px) {
+  .crate-filters:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+}

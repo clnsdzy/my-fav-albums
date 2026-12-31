@@ -1,0 +1,242 @@
+/* The wall is an open display, with each sleeve resting on its own oak ledge. */
+.studio.studio--wall {
+  --wall-inset: max(var(--room-gutter), clamp(90px, 15vw, 240px));
+  --wall-wood: url('./assets/oak-grain.svg');
+}
+
+.studio.studio--wall .site-header-inner,
+.studio.studio--wall .wall-main {
+  max-width: 1600px;
+  padding-inline: var(--wall-inset);
+}
+
+.studio--wall .site-header-inner {
+  min-height: clamp(52px, 5vw, 76px);
+  justify-content: flex-end;
+  gap: 1rem;
+}
+
+.studio--wall .site-wordmark {
+  gap: clamp(10px, 1.5vw, 22px);
+  font-size: clamp(1.9rem, 5.5vw, 5.4rem);
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.studio--wall .site-mark {
+  width: clamp(36px, 4.8vw, 68px);
+  height: clamp(36px, 4.8vw, 68px);
+  background: radial-gradient(circle, #efb94e 0 23%, #172113 25% 100%);
+}
+
+.wall-actions {
+  display: flex;
+  flex: none;
+  margin-inline-start: auto;
+  align-items: center;
+  gap: clamp(8px, 1.5vw, 24px);
+}
+
+.studio .album-siblings {
+  margin-inline-start: auto;
+}
+
+.wall-actions :is(.wall-shuffle, .wall-all) {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: .4em;
+  min-width: 44px;
+  justify-content: center;
+  padding: 0;
+  border-radius: .25rem;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 1.85vw, 1.7rem);
+  font-weight: 650;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.wall-actions svg { width: 16px; height: 16px; flex: none; }
+
+.wall-shuffle {
+  cursor: pointer;
+}
+
+.studio--wall .wall-main {
+  padding-block: .25rem clamp(3rem, 7vw, 7rem);
+}
+
+.record-wall {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(34px, 3.8vw, 62px) clamp(26px, 3.5vw, 56px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.record-ledge {
+  position: relative;
+  min-width: 0;
+  isolation: isolate;
+}
+
+.record-sleeve {
+  position: relative;
+  z-index: 1;
+  display: block;
+  aspect-ratio: 1;
+  background: var(--surface);
+  box-shadow: -5px 7px 12px #080b0670, -12px 16px 22px #080b063d;
+  transition: transform 180ms cubic-bezier(.23, 1, .32, 1);
+}
+
+.light .record-sleeve {
+  box-shadow: 5px 7px 10px #26361959, 14px 19px 22px #26361945;
+}
+
+.record-sleeve img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.record-sleeve::before {
+  content: '';
+  position: absolute;
+  inset: 3%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #b68a3b 0 7%, #25231f 8% 13%, transparent 14%),
+    repeating-radial-gradient(circle, #252525 0 1px, #111 2px 3px, #30302d 4px 5px);
+  box-shadow: 2px 4px 8px #10100c80;
+  transform: translateX(0);
+  transition: transform 350ms cubic-bezier(.23, 1, .32, 1);
+  pointer-events: none;
+}
+
+.record-sleeve:is(:focus-visible, :hover):not(.is-returning)::before {
+  transform: translateX(11%);
+}
+
+.record-sleeve::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  border: 2px solid var(--brand);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms cubic-bezier(.23, 1, .32, 1);
+}
+
+.record-sleeve:focus-visible::after { opacity: 1; }
+.record-sleeve:active::after { opacity: .85; }
+
+.studio .record-sleeve.is-returning {
+  background: transparent;
+  box-shadow: none;
+}
+
+.record-sleeve:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 4px;
+}
+
+.oak-ledge {
+  position: absolute;
+  z-index: 2;
+  right: -3%;
+  bottom: -7px;
+  left: -3%;
+  height: clamp(7px, .8vw, 12px);
+  border-radius: 1px 1px 2px 2px;
+  background: var(--wall-wood) center / 100% 100%, linear-gradient(#e2b77b, #c28c50 38%, #a36b35 85%, #795027);
+  box-shadow: inset 0 1px #f9d59a, inset 0 -1px #754722, 0 3px 4px #1c1c104d;
+  pointer-events: none;
+}
+
+.oak-ledge::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  height: clamp(3px, .34vw, 6px);
+  background: var(--wall-wood) center / 100% 100%, linear-gradient(#e8c28a, #c99354);
+  clip-path: polygon(3% 0, 97% 0, 100% 100%, 0 100%);
+}
+
+.record-ledge::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  right: -4%;
+  bottom: -21px;
+  left: -2%;
+  height: 24px;
+  transform: skewX(-25deg);
+  background: linear-gradient(#0c0c0860, transparent);
+  pointer-events: none;
+}
+
+.light .record-ledge::after {
+  transform: skewX(28deg);
+  background: linear-gradient(#26361965, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wall-actions :is(.wall-shuffle, .wall-all):hover {
+    color: var(--brand);
+  }
+  .record-sleeve:hover:not(:active)::after { opacity: .7; }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .record-sleeve:hover:not(:active) { transform: translateY(-4px); }
+  .record-sleeve:active { transform: translateY(-1px); }
+}
+
+@media (width <= 760px) {
+  .studio.studio--wall {
+    --wall-inset: max(var(--room-gutter), 8vw);
+  }
+
+  .studio.studio--wall .site-header-inner {
+    display: flex;
+    justify-content: flex-end;
+    min-height: 56px;
+    padding-inline-end: calc(var(--studio-lamp-width) + 4vw);
+  }
+
+  .studio--wall .site-wordmark {
+    justify-content: start;
+    font-size: clamp(1.625rem, 6.9vw, 2.8rem);
+  }
+
+  .studio--wall .site-mark {
+    width: clamp(28px, 7vw, 40px);
+    height: clamp(28px, 7vw, 40px);
+  }
+
+  .record-wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 34px 24px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .record-sleeve, .record-sleeve::before, .record-sleeve::after { transition: none; }
+}
+
+@media (width <= 360px) {
+  .studio--wall .site-wordmark {
+    font-size: clamp(1.15rem, 7.5vw, 1.625rem);
+    gap: .4rem;
+  }
+}

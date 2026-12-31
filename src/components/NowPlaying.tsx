@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Music2 } from 'lucide-react';
 import { isSpotifyCoverUrl, isSpotifyTrackUrl, type ListeningTrack } from '../../spotify-status/status';
 import spotifyIcon from '../assets/streaming/spotify.svg';
+import { SpotifyDisplay } from './SpotifyDisplay';
 
 type VisibleStatus = { status: 'playing' | 'last-played'; track: ListeningTrack };
 
@@ -12,8 +13,10 @@ function visibleStatus(data: Partial<VisibleStatus> | null): VisibleStatus | nul
   return { status, track: { ...track, coverUrl: isSpotifyCoverUrl(track.coverUrl) ? track.coverUrl : undefined } };
 }
 
-export default function NowPlaying({ endpoint }: { endpoint: string }) {
+export default function NowPlaying({ endpoint, consoleMode = false }: { endpoint: string; consoleMode?: boolean }) {
   const [listening, setListening] = useState<VisibleStatus | null>(null);
+  const displayLink = useRef<HTMLAnchorElement>(null);
+  const stale = useRef(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -26,10 +29,18 @@ export default function NowPlaying({ endpoint }: { endpoint: string }) {
         const response = await fetch(endpoint, {
           signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
         });
-        const status = response.ok ? visibleStatus(await response.json()) : null;
-        if (!controller.signal.aborted) setListening(status);
+        if (!response.ok) throw new Error('Spotify status unavailable');
+        const status = visibleStatus(await response.json());
+        if (!controller.signal.aborted) {
+          stale.current = false;
+          setListening(status);
+        }
       } catch {
-        if (!controller.signal.aborted) setListening(null);
+        if (!controller.signal.aborted) {
+          const keepLink = consoleMode && document.activeElement === displayLink.current && !!displayLink.current;
+          stale.current = keepLink;
+          setListening(previous => keepLink && previous ? { ...previous, status: 'last-played' } : null);
+        }
       } finally {
         inFlight = false;
       }
@@ -43,8 +54,11 @@ export default function NowPlaying({ endpoint }: { endpoint: string }) {
       window.clearInterval(interval);
       document.removeEventListener('visibilitychange', refresh);
     };
-  }, [endpoint]);
+  }, [endpoint, consoleMode]);
 
+  if (consoleMode) return <SpotifyDisplay listening={listening} linkRef={displayLink} onBlur={() => {
+    if (stale.current) { stale.current = false; setListening(null); }
+  }} />;
   if (!listening) return null;
   const { status, track } = listening;
   const playing = status === 'playing';

@@ -1,7 +1,6 @@
 import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
-import App from './App.tsx';
-import './index.css';
+import { getDesign } from './DesignSwitch';
 
 const baseUrl = import.meta.env.BASE_URL;
 const { pathname, search, hash } = window.location;
@@ -27,9 +26,13 @@ if (baseUrl === '/') {
 if (baseUrl !== '/' && pathname.startsWith(baseUrl) && /^album\/[^/]+\/?$/.test(relativePath)) {
   window.location.replace(`${baseUrl}#/${relativePath.replace(/\/$/, '')}${search}${hash}`);
 } else {
-  createRoot(document.getElementById('root')!).render(
+  const design = getDesign();
+  const loadApp = design === 'modern'
+    ? Promise.all([import('./modern/App'), import('./modern/index.css')]).then(([module]) => module.default)
+    : Promise.all([import('./App'), import('./index.css')]).then(([module]) => module.default);
+  void loadApp.then(App => createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <App />
     </StrictMode>,
-  );
+  ));
 }

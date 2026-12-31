@@ -1,0 +1,97 @@
+.studio-lamp {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  right: 1.5vw;
+  width: var(--studio-lamp-width, clamp(70px, 6.5vw, 96px));
+  height: calc(var(--studio-lamp-width, clamp(70px, 6.5vw, 96px)) * 3);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.studio-lamp svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 46% 0;
+  transition: transform 130ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.studio-lamp:active svg { transform: scale(.985); }
+.studio .studio-lamp:focus-visible {
+  outline: 2px solid var(--ink, #dca44c);
+  outline-offset: -2px;
+  border-radius: 10px;
+}
+
+.studio-lamp__glow,
+.studio-lamp__filament {
+  opacity: 0;
+  transition: opacity 250ms cubic-bezier(0.23, 1, 0.32, 1);
+  pointer-events: none;
+}
+
+.studio-lamp[data-lit="true"] .studio-lamp__glow,
+.studio-lamp[data-lit="true"] .studio-lamp__filament { opacity: 1; }
+
+.studio-lamp[data-lit="true"] .studio-lamp__glow {
+  transition-duration: 350ms;
+}
+
+.studio-lamp__chain {
+  touch-action: none;
+  cursor: grab;
+}
+.studio-lamp__chain:active { cursor: grabbing; }
+.studio-lamp__chain rect { touch-action: none; }
+.studio-lamp__beads,
+.studio-lamp__pull {
+  transform-box: view-box;
+  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.studio-lamp__beads {
+  transform-origin: 74px 126px;
+  transform: scaleY(var(--chain-scale, 1));
+}
+.studio-lamp__pull { transform: translateY(var(--lamp-pull, 0px)); }
+.studio-lamp__chain.is-pulling .studio-lamp__beads,
+.studio-lamp__chain.is-pulling .studio-lamp__pull { transition: none; }
+
+@media (hover: hover) and (pointer: fine) {
+  .studio-lamp:hover svg { transform: scale(1.012); }
+  .studio-lamp:active svg { transform: scale(.985); }
+}
+
+@media (width > 760px) {
+  .studio .studio-lamp { position: fixed; }
+}
+
+@media (max-width: 760px) {
+  .studio-lamp {
+    right: 1.5vw;
+    width: 48px;
+    height: 94px;
+  }
+  .studio-lamp svg {
+    position: absolute;
+    top: -21.1px;
+    height: 115.1px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-lamp svg,
+  .studio-lamp__glow,
+  .studio-lamp__filament,
+  .studio-lamp__beads,
+  .studio-lamp__pull { transition: none; }
+  .studio-lamp:active svg,
+  .studio-lamp:hover svg { transform: none; }
+}

@@ -1,0 +1,214 @@
+.record-crate {
+  --crate-face-light: #b88243;
+  --crate-face-mid: #9b6330;
+  --crate-face-dark: #784720;
+  --crate-face-edge: #533018;
+  --crate-face-highlight: #ca9757;
+  --crate-spread: min(8cqw, 85px);
+  --crate-sleeve: min(39cqw, 300px);
+  --crate-front-height: clamp(96px, 28%, 132px);
+  container-type: inline-size;
+  margin: 12px auto 20px;
+  width: 100%;
+  max-width: 880px;
+}
+
+.light .record-crate {
+  --crate-face-light: #e6af68;
+  --crate-face-mid: #c38945;
+  --crate-face-dark: #9d612c;
+  --crate-face-edge: #70431e;
+  --crate-face-highlight: #f3c588;
+}
+
+.record-crate__scene {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  overflow-y: visible;
+  height: calc(var(--crate-sleeve) * 1.2 + 62px);
+  touch-action: pan-y pinch-zoom;
+}
+
+.record-crate__scene::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  right: 1%;
+  bottom: -14px;
+  left: 1%;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #17140985, transparent 72%);
+  pointer-events: none;
+}
+
+.record-crate__sleeve {
+  position: absolute;
+  bottom: calc(var(--crate-front-height) * .78);
+  left: 50%;
+  display: block;
+  width: var(--crate-sleeve);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 1px;
+  background: var(--surface);
+  box-shadow: -5px 6px 10px #17130e75, 0 12px 22px #17130e65;
+  cursor: pointer;
+  transform-origin: center bottom;
+}
+
+.record-crate__side {
+  z-index: var(--layer);
+  transform: translateX(-50%) translateX(calc(var(--offset) * var(--crate-spread))) rotate(var(--angle)) scale(var(--scale));
+}
+
+.record-crate__current {
+  z-index: 6;
+  transform: translateX(-50%);
+}
+
+.light .record-crate__sleeve {
+  box-shadow: 5px 6px 10px #29321870, 10px 15px 21px #29321853;
+}
+
+.record-crate__sleeve img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
+.record-crate__sleeve:focus-visible {
+  z-index: 7;
+  outline: 3px solid var(--brand);
+  outline-offset: 3px;
+}
+
+.record-crate__front {
+  position: absolute;
+  z-index: 8;
+  inset: auto 0 0;
+  height: var(--crate-front-height);
+}
+
+.record-crate__front-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.record-crate__label {
+  position: absolute;
+  top: 23%;
+  bottom: 4%;
+  left: 50%;
+  display: flex;
+  width: min(55%, 400px);
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 12px;
+  transform: translateX(-50%);
+  border: 1px solid #8c6331;
+  border-radius: 3px;
+  background: linear-gradient(120deg, #f4e4bb, #dfc392);
+  box-shadow: 0 2px 4px #462b1880, inset 0 0 0 2px #b78a4f;
+  color: #382918;
+  text-align: center;
+}
+
+.record-crate__label strong {
+  max-width: 100%;
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 2.3cqw, 1.35rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.record-crate__index,
+.record-crate__artist {
+  max-width: 100%;
+  font-size: clamp(.7rem, 1.5cqw, .9rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.record-crate__index {
+  color: #624626;
+  font-variant-numeric: tabular-nums;
+}
+
+.record-crate__previous,
+.record-crate__next {
+  position: absolute;
+  top: 60%;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  transform: translateY(-50%);
+  border: 1px solid #735027;
+  border-radius: 50%;
+  background: linear-gradient(140deg, #f0c77e, #b27a38 65%, #8b5725);
+  box-shadow: inset 0 1px #f9d89a, 0 2px 4px #4c2b1780;
+  color: #392815;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.record-crate__previous { left: 7%; }
+.record-crate__next { right: 7%; }
+
+.record-crate__previous:disabled,
+.record-crate__next:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+.record-crate__previous:focus-visible,
+.record-crate__next:focus-visible {
+  outline: 2px solid #f7d794;
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .record-crate__previous:not(:disabled):hover,
+  .record-crate__next:not(:disabled):hover {
+    background: #f1c780;
+  }
+}
+
+@container (width <= 600px) {
+  .record-crate__scene {
+    --crate-sleeve: min(52cqw, 220px);
+    --crate-spread: min(7cqw, 38px);
+  }
+
+  .record-crate__side[data-offset="-3"],
+  .record-crate__side[data-offset="3"] {
+    display: none;
+  }
+
+  .record-crate__label {
+    width: 60%;
+    padding-inline: 5px;
+    top: 22%;
+    bottom: 3%;
+  }
+
+  .record-crate__label strong {
+    font-size: clamp(.875rem, 3.4cqw, 1rem);
+  }
+
+  .record-crate__index,
+  .record-crate__artist {
+    font-size: clamp(.65rem, 2.5cqw, .75rem);
+  }
+
+  .record-crate__previous { left: 3%; }
+  .record-crate__next { right: 3%; }
+}

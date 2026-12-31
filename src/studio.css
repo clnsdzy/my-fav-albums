@@ -1,0 +1,82 @@
+/* The public room uses the same materials in both lighting modes. */
+.studio {
+  --font-note: 'Funnel Display Variable', sans-serif;
+  --bg: #191c13;
+  --surface: #292d20;
+  --line: #414634;
+  --ink: #f4ecd5;
+  --muted: #c3c4a9;
+  --brand: #efb94e;
+  --brand-soft: #41432a;
+  --control-line: #858d70;
+  --oak-light: #d5a268;
+  --oak-mid: #b58049;
+  --oak-dark: #815632;
+  --paper: #f1e5c6;
+  --paper-rule: #b4a581;
+  --paper-ink: #4b3a25;
+  font-family: 'Funnel Display Variable', system-ui, sans-serif;
+  background-color: var(--bg);
+}
+
+.light .studio {
+  --bg: #cbd2b6;
+  --surface: #dadfc9;
+  --line: #98a584;
+  --ink: #25351f;
+  --muted: #39482d;
+  --brand: #603703;
+  --brand-soft: #d4c496;
+  --control-line: #59684b;
+  color-scheme: light;
+}
+
+.studio :where(h1, h2, h3, h4, h5, h6),
+.studio .site-wordmark {
+  font-family: var(--font-display);
+  font-weight: 850;
+  font-optical-sizing: auto;
+}
+
+.studio .site-wordmark {
+  font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+  letter-spacing: -0.045em;
+}
+
+.studio .site-mark {
+  width: 30px;
+  height: 30px;
+  background: radial-gradient(circle, #efb94e 0 23%, #172113 25% 100%);
+  box-shadow: inset 0 0 0 1px #172113;
+}
+
+.light .studio .listening-status-label.is-playing {
+  color: #076529;
+}
+
+.studio :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+@media (width <= 42rem) {
+  .studio .site-header:not(.site-header--album) .site-wordmark-label {
+    display: inline;
+  }
+}
+
+/* Material primitives for the room's future fixtures. */
+.studio-oak {
+  background-color: var(--oak-mid);
+  background-image: repeating-linear-gradient(2deg, transparent 0 3px, #70441d25 4px, transparent 5px 9px),
+    linear-gradient(var(--oak-light), var(--oak-mid) 45%, var(--oak-dark));
+}
+
+.studio-note {
+  color: var(--paper-ink);
+  background-color: var(--paper);
+  background-image: repeating-linear-gradient(transparent 0 1.45rem, var(--paper-rule) 1.47rem 1.5rem);
+  font-family: var(--font-note);
+  font-size: 1.35rem;
+  line-height: 1.5rem;
+}

@@ -1,0 +1,187 @@
+.studio.studio--wall .wall-main {
+  padding-block-end: clamp(14px, 2vw, 28px);
+  flex: 1 0 auto;
+}
+
+.studio--wall > main { display: flex; flex-direction: column; }
+
+.studio-console {
+  --console-top: clamp(38px, 5vw, 80px);
+  --console-grain: url('../assets/oak-grain.svg');
+  position: relative;
+  isolation: isolate;
+  margin-block-start: clamp(12px, 2vw, 32px);
+
+}
+
+.studio-console::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.studio-console::before {
+  bottom: 0;
+  height: var(--console-top);
+  background: linear-gradient(to right, #25140838, #d9953830 80%, #ffb84d45),
+    var(--console-grain) center / 420px 32px,
+    linear-gradient(#80512b, #a66b35 18%, #bd8749 58%, #955b2c 96%, #bf894c);
+  box-shadow: 0 -2px 7px #3f2b1b35, inset 0 1px #f1c58b;
+}
+
+.light .studio-console::before {
+  background: var(--console-grain) center / 420px 32px,
+    linear-gradient(#b67d40, #daa360 18%, #e8b779 58%, #c48c49 96%, #efc187);
+}
+
+.studio-console__inner {
+  display: flex;
+  max-width: 1600px;
+  align-items: end;
+  justify-content: space-between;
+  gap: clamp(16px, 3vw, 48px);
+  margin-inline: auto;
+  padding-inline: var(--wall-inset);
+}
+
+.studio-crate {
+  --crate-light: #bc8549;
+  --crate-mid: #a46b34;
+  --crate-dark: #815024;
+  --crate-edge: #593318;
+  --crate-side-light: #a66e35;
+  --crate-side-dark: #59371d;
+  position: relative;
+  display: block;
+  flex: 0 1 40%;
+  min-width: 0;
+  container-type: inline-size;
+  border-radius: 4px;
+}
+
+.studio-crate > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.light .studio-crate {
+  --crate-light: #e2a65e;
+  --crate-mid: #c78a45;
+  --crate-dark: #ae7035;
+  --crate-edge: #75451f;
+  --crate-side-light: #d0944e;
+  --crate-side-dark: #805028;
+}
+
+.studio-crate::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  right: 1%;
+  bottom: 1%;
+  left: 7%;
+  height: 12%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #2c190c9c, transparent 72%);
+}
+
+.studio-crate__tag {
+  position: absolute;
+  top: 64%;
+  left: 25%;
+  display: inline-flex;
+  align-items: center;
+  gap: .2em;
+  padding: .14em .48em .2em .8em;
+  transform: rotate(-4deg);
+  border-radius: 3px 4px 3px 3px;
+  background: linear-gradient(110deg, #dfc58e, #f5e5bb 18%, #ead7aa);
+  box-shadow: 0 2px 4px #492b1480;
+  color: #49301c;
+  font-family: var(--font-note);
+  font-size: clamp(12px, 5.5cqw, 26px);
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+  transition: transform 180ms cubic-bezier(.23, 1, .32, 1);
+}
+
+.studio-crate__tag::before {
+  content: '';
+  position: absolute;
+  top: 44%;
+  left: 4%;
+  width: .19em;
+  height: .19em;
+  border-radius: 50%;
+  background: #715032;
+  box-shadow: inset 0 1px 1px #392212;
+}
+
+.studio-crate__tag svg {
+  width: .75em;
+  height: .75em;
+  flex: none;
+}
+
+.studio-crate:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.studio-console__turntable {
+  width: max(360px, 52%);
+  max-width: 680px;
+  min-width: 0;
+  flex: none;
+  aspect-ratio: 4 / 1;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .studio-crate:hover .studio-crate__tag {
+    transform: rotate(-2deg) translateY(-2px);
+  }
+}
+
+@media (width <= 760px) {
+  .studio-console__inner {
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .studio-crate {
+    width: min(70%, 320px);
+    flex: none;
+  }
+
+  .studio-crate::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: 94%;
+    right: -5%;
+    left: -5%;
+    height: 8px;
+    border-radius: 1px 1px 2px 2px;
+    background: var(--console-grain) center / 100% 100%,
+      linear-gradient(#d59b56, #a56a32 65%, #75451f);
+    box-shadow: inset 0 1px #e7b775, 2px 5px 7px #25170b65;
+    pointer-events: none;
+  }
+
+  .studio-console__turntable {
+    width: 100%;
+    min-height: 100px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-crate__tag {
+    transition: none;
+  }
+}

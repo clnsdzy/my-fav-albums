@@ -1,22 +1,27 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { MY_ALBUMS } from '../albums';
 import appleMusicIcon from '../assets/streaming/apple-music.svg';
 import spotifyIcon from '../assets/streaming/spotify.svg';
 import youtubeMusicIcon from '../assets/streaming/youtube-music.svg';
-import { Rating } from '../components/Rating';
+import { ListeningDesk } from '../components/ListeningDesk';
+import type { PlaybackState } from '../components/SpotifyAlbumPlayer';
 import RelatedAlbums, { type RelatedAlbumsPosition } from '../components/RelatedAlbums';
 import { getAlbumCoverPath, getSpotifyAlbumUrl } from '../lib/album-assets';
 import { getAlbumCoverHue } from '../lib/album-cover-color';
-import { normalizeYouTubeMusicAlbumUrl } from '../lib/catalog-validation';
-import type { Album } from '../types';
+import { appleAlbumUrlPattern, normalizeYouTubeMusicAlbumUrl, spotifyIdPattern } from '../lib/catalog-validation';
+import { captureSleeve, discardSleeve, isWallDestination, playSleeve } from '../lib/sleeve-motion';
+import type { Album, CollectionView } from '../types';
 import './album-details.css';
 
 export interface AlbumDetailPosition {
   relatedAlbums: Album[];
   carousel: RelatedAlbumsPosition;
+  sleevePulled?: boolean;
+  deskExpanded?: boolean;
+  noteExpanded?: boolean;
 }
 
 interface AlbumDetailsProps {
@@ -27,9 +32,7 @@ interface AlbumDetailsProps {
 }
 
 function AlbumRecommendations({ album, position, savePosition }: {
-  album: Album;
-  position?: AlbumDetailPosition;
-  savePosition: AlbumDetailsProps['savePosition'];
+  album: Album; position?: AlbumDetailPosition; savePosition: AlbumDetailsProps['savePosition'];
 }) {
   const [related] = useState(() => {
     if (position) return position.relatedAlbums;
@@ -41,151 +44,136 @@ function AlbumRecommendations({ album, position, savePosition }: {
     }
     return candidates.slice(0, count);
   });
-
-  return (
-    <RelatedAlbums
-      albums={related}
-      position={position?.carousel}
-      onOpen={carousel => savePosition({ relatedAlbums: related, carousel })}
-    />
-  );
+  return <RelatedAlbums albums={related} position={position?.carousel}
+    onOpen={carousel => savePosition({ relatedAlbums: related, carousel })} />;
 }
 
-export default function AlbumDetails({ onBack, backLabel = 'Back to collection', position, savePosition }: AlbumDetailsProps) {
+function AlbumSleeve({ album, pulled, playback, onToggle, onHue }: {
+  album: Album; pulled: boolean; playback: PlaybackState; onToggle: () => void; onHue: (hue?: number) => void;
+}) {
+  const cover = `${import.meta.env.BASE_URL}${getAlbumCoverPath(album.image)}`;
+  const onDeck = playback !== 'idle';
+  const inUse = playback === 'playing' || playback === 'buffering';
+  return <button type="button" className="album-vinyl" data-pulled={!onDeck && pulled}
+    disabled={inUse} aria-pressed={onDeck ? undefined : pulled}
+    aria-label={inUse ? `${album.album} is on the turntable` : playback === 'paused'
+      ? `Return ${album.album} to its sleeve` : `Vinyl sleeve for ${album.album}`} onClick={onToggle}>
+    <span className="album-vinyl__disc" aria-hidden="true" hidden={onDeck}>
+      <span className="album-vinyl__label"><span>{album.artist}</span><i /></span>
+    </span>
+    <span className="album-vinyl__sleeve">
+      <img src={cover} alt="" fetchPriority="high" referrerPolicy="no-referrer"
+        onLoad={event => onHue(getAlbumCoverHue(event.currentTarget))} />
+    </span>
+  </button>;
+}
+
+export default function AlbumDetails({ onBack, backLabel, position, savePosition }: AlbumDetailsProps) {
   const { albumId } = useParams();
+  const location = useLocation();
+  const navigate = useNavigate();
   const heading = useRef<HTMLHeadingElement>(null);
-  const [coverTone, setCoverTone] = useState<{ source: string; hue: number }>();
+  const lastSleeve = useRef<ReturnType<typeof captureSleeve>>(undefined);
+  const [sleevePulled, setSleevePulled] = useState(position?.sleevePulled ?? false);
+  const [playback, setPlayback] = useState<PlaybackState>('idle');
+  const [hue, setHue] = useState<number>();
+  const [deskExpanded, setDeskExpanded] = useState(position?.deskExpanded ?? false);
+  const [noteExpanded, setNoteExpanded] = useState(position?.noteExpanded ?? false);
   const album = MY_ALBUMS.find(item => item.slug === albumId);
-  const legacyAlbum = albumId && /^\d+$/.test(albumId)
-    ? MY_ALBUMS.find(item => item.legacy_rank === Number(albumId))
-    : undefined;
+  const legacy = albumId && /^\d+$/.test(albumId) ? MY_ALBUMS.find(item => item.legacy_rank === Number(albumId)) : undefined;
+  const origin = location.state?.collectionReturn as CollectionView | undefined;
+  const backText = backLabel ?? (origin?.wallSeed ? 'Back to wall' : onBack ? 'Back to collection' : 'Back to wall');
 
   useLayoutEffect(() => {
     if (position || !heading.current) return;
     window.scrollTo({ top: 0, behavior: 'instant' });
-    heading.current.focus({ preventScroll: true });
+    const target = heading.current.getBoundingClientRect().bottom > window.innerHeight - 8
+      ? document.getElementById('main-content') : heading.current;
+    target?.focus({ preventScroll: true });
   }, [albumId, position]);
 
-  if (legacyAlbum) {
-    return <Navigate to={`/album/${legacyAlbum.slug}`} replace />;
-  }
+  useLayoutEffect(() => {
+    discardSleeve(lastSleeve.current);
+    const main = heading.current?.closest('main');
+    const image = main?.querySelector<HTMLImageElement>('.album-vinyl__sleeve img') ?? null;
+    if (!album || !origin?.wallSeed) return;
+    const stop = playSleeve(album.slug, 'wall-to-album', image, main ?? null);
+    return () => {
+      stop();
+      if (isWallDestination()) lastSleeve.current = captureSleeve(album.slug, 'album-to-wall', image);
+    };
+  }, [album?.slug, origin?.wallSeed]);
 
-  const backIcon = <ArrowLeft aria-hidden="true" size={20} />;
-  const backControl = onBack ? (
-    <button type="button" className="site-back album-page__back" aria-label={backLabel} title={backLabel} onClick={onBack}>
-      {backIcon}
-    </button>
-  ) : (
-    <Link to="/" className="site-back album-page__back" aria-label={backLabel} title={backLabel}>{backIcon}</Link>
-  );
+  useEffect(() => {
+    function escape(event: KeyboardEvent) {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, [contenteditable], [role="dialog"]')) return;
+      event.preventDefault();
+      if (onBack) onBack(); else navigate('/', { replace: true });
+    }
+    window.addEventListener('keydown', escape);
+    return () => window.removeEventListener('keydown', escape);
+  }, [onBack, navigate]);
 
-  if (!album) {
-    return (
-      <main className="site-container site-subpage album-page" id="main-content" tabIndex={-1}>
-        {backControl}
-        <div className="album-page__missing">
-          <h1 ref={heading} tabIndex={-1} className="album-page__title">Album not found</h1>
-          <p>This album is missing from the collection.</p>
-        </div>
-      </main>
-    );
-  }
+  if (legacy) return <Navigate to={`/album/${legacy.slug}`} replace state={location.state} />;
+  const back = onBack
+    ? <button type="button" className="album-page__back" onClick={onBack}><ArrowLeft size={19} aria-hidden="true" /> {backText}</button>
+    : <Link className="album-page__back" to="/"><ArrowLeft size={19} aria-hidden="true" /> Back to wall</Link>;
 
-  const coverSource = `${import.meta.env.BASE_URL}${getAlbumCoverPath(album.image)}`;
-  const coverHue = coverTone?.source === coverSource ? coverTone.hue : undefined;
-  const artworkStyle = {
-    '--album-cover': `url(${JSON.stringify(coverSource)})`,
-    '--album-title-dark': coverHue === undefined ? undefined : `hsl(${coverHue} 68% 79%)`,
-    '--album-title-light': coverHue === undefined ? undefined : `hsl(${coverHue} 61% 25%)`,
-  } as CSSProperties;
-  const youtubeAlbumUrl = normalizeYouTubeMusicAlbumUrl(album.youtube_music_url ?? '');
-  const youtubeQuery = new URLSearchParams({ q: `${album.album} ${album.artist}` });
-  const listeningLinks = [
-    { url: album.spotify_id && getSpotifyAlbumUrl(album.spotify_id), label: 'Listen on Spotify', icon: spotifyIcon },
-    { url: album.apple_url, label: 'Listen on Apple Music', icon: appleMusicIcon },
-    {
-      url: youtubeAlbumUrl ?? `https://music.youtube.com/search?${youtubeQuery}`,
-      label: youtubeAlbumUrl ? 'Listen on YouTube Music' : 'Find on YouTube Music',
-      icon: youtubeMusicIcon,
-    },
+  if (!album) return <main className="album-page" id="main-content" tabIndex={-1}>
+    <div className="site-container album-page__inner">{back}
+      <h1 ref={heading} tabIndex={-1}>Album not found</h1><p>This album is missing from the collection.</p>
+    </div>
+  </main>;
+
+  const youtube = normalizeYouTubeMusicAlbumUrl(album.youtube_music_url ?? '');
+  const query = new URLSearchParams({ q: `${album.album} ${album.artist}` });
+  const links = [
+    { url: spotifyIdPattern.test(album.spotify_id) ? getSpotifyAlbumUrl(album.spotify_id) : undefined, label: 'Listen on Spotify', icon: spotifyIcon },
+    { url: appleAlbumUrlPattern.test(album.apple_url) ? album.apple_url : undefined, label: 'Listen on Apple Music', icon: appleMusicIcon },
+    { url: youtube ?? `https://music.youtube.com/search?${query}`, label: youtube ? 'Listen on YouTube Music' : 'Find on YouTube Music', icon: youtubeMusicIcon },
   ];
+  const longNote = album.summary.length > 110;
+  const firstSentence = album.summary.match(/^.*?[.!?](?:\s|$)/s)?.[0].trim();
+  const excerpt = firstSentence && firstSentence.length <= 110 ? firstSentence
+    : `${album.summary.slice(0, 105).replace(/\s+\S*$/, '')}…`;
 
-  return (
-    <main className="album-page album-page--artwork" id="main-content" tabIndex={-1} style={artworkStyle}>
-      <div className="site-container album-page__layout">
-        {backControl}
+  return <main className="album-page album-page--desk" id="main-content" tabIndex={-1}
+    style={{ '--vinyl-label': hue === undefined ? '#c59b4f' : `hsl(${hue} 55% 55%)` } as CSSProperties}>
+    <section className="album-page__stage" aria-label="Album details">
+      <div className="site-container album-page__inner">
+        {back}
         <div className="album-page__hero">
-          <header className="album-page__heading">
-            <p className="album-page__artist">{album.artist}</p>
-            <h1 ref={heading} tabIndex={-1} className="album-page__title">{album.album}</h1>
-
-            <div className="album-page__listen" role="group" aria-label="Listen to the album">
-              {listeningLinks.map(({ url, label, icon }) => url && (
-                <a
-                  key={label}
-                  className="site-action album-page__platform"
-                  href={url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  title={label}
-                >
-                  <img src={icon} alt="" width={26} height={26} />
-                </a>
-              ))}
-            </div>
-
-            <div className="album-page__context">
-              <p className="album-page__metadata">
-                <span>{album.year}</span>
-                <span aria-hidden="true">·</span>
-                <span>{album.genre}</span>
-              </p>
-              <Rating rating={album.rating} size={15} className="album-page__rating" />
-            </div>
-          </header>
-
-          <div className="album-page__cover">
-            <img
-              src={coverSource}
-              alt={`${album.album} album cover`}
-              fetchPriority="high"
-              referrerPolicy="no-referrer"
-              onLoad={event => {
-                const hue = getAlbumCoverHue(event.currentTarget);
-                if (hue !== undefined) setCoverTone({ source: coverSource, hue });
-              }}
-            />
+          <AlbumSleeve album={album} pulled={sleevePulled} playback={playback} onHue={setHue}
+            onToggle={() => {
+              if (playback === 'paused') setPlayback('idle');
+              setSleevePulled(playback === 'paused' ? false : !sleevePulled);
+            }} />
+          <div className="album-page__information">
+            <header>
+              <p className="album-page__artist">{album.artist}</p>
+              <h1 className="album-page__title" ref={heading} tabIndex={-1}>{album.album}</h1>
+              <p className="album-page__metadata"><span>{album.year}</span><span aria-hidden="true">·</span><span>{album.genre}</span></p>
+              <span className="sr-only">Rating {album.rating} out of 5</span>
+              <div className="album-page__listen" role="group" aria-label="Listen to the album">
+                {links.map(({ url, label, icon }) => url && <a key={label} className={`album-page__platform${icon === spotifyIcon ? ' album-page__platform--spotify' : ''}`} href={url}
+                  target="_blank" rel="noopener noreferrer" aria-label={label} title={label}><img src={icon} alt="" width={27} height={27}/></a>)}
+              </div>
+            </header>
+            <section className="album-page__notes" aria-labelledby="album-summary">
+              <h2 id="album-summary" className="sr-only">Album notes</h2>
+              <div className="album-page__copy" id="album-note-copy"><ReactMarkdown>{longNote && !noteExpanded ? excerpt : album.summary}</ReactMarkdown></div>
+              {longNote && <button type="button" className="album-page__note-toggle" aria-expanded={noteExpanded}
+                aria-controls="album-note-copy" onClick={() => setNoteExpanded(open => !open)}>{noteExpanded ? 'Show less' : 'Read full note'}</button>}
+            </section>
           </div>
         </div>
-
-        <div className="album-page__body">
-          <section className="album-page__notes" aria-labelledby="album-summary">
-            <h2 id="album-summary">Album notes</h2>
-            <div className="album-page__copy">
-              <ReactMarkdown>{album.summary}</ReactMarkdown>
-            </div>
-          </section>
-        </div>
-        {album.spotify_id && (
-          <section className="album-page__preview" aria-labelledby="album-preview">
-            <h2 id="album-preview">Spotify preview</h2>
-            <div className="album-page__player">
-              <iframe
-                key={album.spotify_id}
-                title={`${album.album} on Spotify`}
-                src={`https://open.spotify.com/embed/album/${album.spotify_id}?utm_source=generator&theme=0`}
-                width="100%"
-                height={640}
-                allowFullScreen
-                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                loading="lazy"
-              />
-            </div>
-          </section>
-        )}
-        <AlbumRecommendations key={album.slug} album={album} position={position} savePosition={savePosition} />
       </div>
-    </main>
-  );
+    </section>
+    <div className="site-container album-page__related"><AlbumRecommendations key={album.slug} album={album}
+      position={position} savePosition={next => savePosition({ ...next, sleevePulled, deskExpanded, noteExpanded })} /></div>
+    <ListeningDesk album={album} playback={playback} setPlayback={setPlayback}
+      initialExpanded={deskExpanded} onExpandedChange={setDeskExpanded} />
+  </main>;
 }
